@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ReviewButtons } from "@/components/admin-tools";
+import { AiExplain } from "@/components/ai-explain";
 import { DeleteButton } from "@/components/delete-button";
 import { QuestionItem } from "@/components/question-item";
 import { getUser } from "@/lib/auth";
@@ -111,6 +112,7 @@ export default async function QuestionPage({ params, searchParams }: Props) {
           />
         </div>
       )}
+      {user?.role === "admin" && <AiExplain question={question} />}
     </div>
   );
 }
