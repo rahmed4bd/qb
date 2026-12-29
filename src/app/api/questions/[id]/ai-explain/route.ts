@@ -54,7 +54,8 @@ export const POST = handle(async (_req: Request, ctx: Ctx) => {
   if (!key) {
     throw new ApiError(503, "AI ব্যাখ্যা এখনো চালু নেই — GEMINI_API_KEY যুক্ত করা হয়নি।");
   }
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  // হালকা ও দ্রুত মডেল — সংক্ষিপ্ত বাংলা ব্যাখ্যার জন্য যথেষ্ট; বড় মডেলগুলো প্রায়ই ব্যস্ত থাকে
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   let response: Response;
   try {

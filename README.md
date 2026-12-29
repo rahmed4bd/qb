@@ -6,7 +6,7 @@
 চালু করতে:
 
 1. [aistudio.google.com/apikey](https://aistudio.google.com/apikey) থেকে ফ্রি API key নিন।
-2. Vercel → Settings → Environment Variables-এ `GEMINI_API_KEY` যোগ করুন (মান: key-টি)। ইচ্ছা করলে `GEMINI_MODEL` বদলান (ডিফল্ট `gemini-3.8-flash`)।
+2. Vercel → Settings → Environment Variables-এ `GEMINI_API_KEY` যোগ করুন (মান: key-টি)। ইচ্ছা করলে `GEMINI_MODEL` বদলান (ডিফল্ট `gemini-3.5-flash-lite` — দ্রুত ও স্থির; `gemini-3.8-flash`-এর মতো বড় মডেল প্রায়ই ব্যস্ত থাকে)।
 3. পুনরায় ডেপ্লয় করুন।
 
 key না থাকলে বোতামে চাপ দিলে “AI ব্যাখ্যা এখনো চালু নেই” বার্তা দেখাবে — বাকি সব কাজ স্বাভাবিক চলবে।
