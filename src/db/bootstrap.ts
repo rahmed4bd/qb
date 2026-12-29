@@ -6,6 +6,7 @@ import { DU_KHA_2022 } from "./papers/du-kha-2022-23";
 import { DU_KHA_2023 } from "./papers/du-kha-2023-24";
 import { DU_KHA_2024 } from "./papers/du-kha-2024-25";
 import { BB_AD_2026 } from "./papers/bb-ad-2026";
+import { BCS_51_SPECIAL } from "./papers/bcs-51-special";
 import type { PaperSeed } from "./papers/shared";
 import { SAMAS_NOTE } from "./notes/samas";
 import type { NoteSeed } from "./notes/shared";
@@ -85,6 +86,7 @@ export async function bootstrapDatabase() {
     await seedPaper(tx, DU_KHA_2023);
     await seedPaper(tx, DU_KHA_2022);
     await seedPaper(tx, BB_AD_2026);
+    await seedPaper(tx, BCS_51_SPECIAL);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await revisePaper(tx, seed);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await refreshExplanations(tx, seed);
     await revisePaper(tx, BB_AD_2026);
