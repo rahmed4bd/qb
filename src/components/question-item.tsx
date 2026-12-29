@@ -1,6 +1,7 @@
 "use client";
 
 import { Bookmark, Pencil, RotateCcw } from "lucide-react";
+import { AiOpinion } from "@/components/ai-opinion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -253,6 +254,7 @@ export function QuestionItem({
           {[q.category, DIFFICULTY_LABEL[q.difficulty]].join(", ")}
         </span>
       </p>
+      <AiOpinion questionId={q.id} compact={!detail} />
     </article>
   );
 }
