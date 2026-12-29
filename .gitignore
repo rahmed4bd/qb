@@ -1,0 +1,22 @@
+node_modules
+.next
+out
+build
+dist
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# গোপন তথ্য — কখনো git-এ পাঠাবেন না
+.env
+.env.local
+.env*.local
+.env.production
+
+# অ্যান্ড্রয়েড/Termux ও সম্পাদকের ধ্বলাবেশ
+*.log
+.DS_Store
+.vscode
+.idea
+tmp/
+*.tmp
