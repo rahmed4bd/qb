@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { subjects, topics } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { ApiError, handle, readJson } from "@/lib/http";
-import { getNoteFor, sanitizeNoteHtml } from "@/lib/notes";
+import { getNoteFor, sanitizeNoteHtml, saveRevision } from "@/lib/notes";
 import { chapterNotes } from "@/db/schema";
 
 const MAX_CONTENT = 4_000_000;
@@ -42,6 +42,7 @@ export const POST = handle(async (req: Request) => {
   const published = body.published !== false;
   const existing = await getNoteFor(subjectId, topicId ?? undefined);
   if (existing) {
+    await saveRevision(existing, (await requireAdmin()).id);
     const [row] = await db
       .update(chapterNotes)
       .set({ title, content, published, updatedAt: new Date() })

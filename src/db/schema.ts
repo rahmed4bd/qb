@@ -115,6 +115,21 @@ export const chapterNotes = pgTable(
 );
 
 /** পরীক্ষা, যেমন ‘বিসিএস প্রিলিমিনারি’ */
+export const noteRevisions = pgTable(
+  "note_revisions",
+  {
+    id: serial("id").primaryKey(),
+    noteId: integer("note_id")
+      .notNull()
+      .references(() => chapterNotes.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    content: text("content").notNull(),
+    editorId: integer("editor_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("note_revisions_note_idx").on(t.noteId, t.createdAt)],
+);
+
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),

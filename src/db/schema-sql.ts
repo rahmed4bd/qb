@@ -162,4 +162,16 @@ CREATE INDEX "questions_author_idx" ON "questions" USING btree ("author_id");
 CREATE INDEX "sessions_user_idx" ON "sessions" USING btree ("user_id");
 CREATE UNIQUE INDEX "topics_root_name_idx" ON "topics" USING btree ("subject_id","name") WHERE "topics"."parent_id" is null;
 CREATE UNIQUE INDEX "topics_child_name_idx" ON "topics" USING btree ("parent_id","name") WHERE "topics"."parent_id" is not null;
-`;
+
+CREATE TABLE IF NOT EXISTS "note_revisions" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"note_id" integer NOT NULL,
+	"title" text NOT NULL,
+	"content" text NOT NULL,
+	"editor_id" integer,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+ALTER TABLE "note_revisions" ADD CONSTRAINT "note_revisions_note_id_chapter_notes_id_fk" FOREIGN KEY ("note_id") REFERENCES "public"."chapter_notes"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "note_revisions" ADD CONSTRAINT "note_revisions_editor_id_users_id_fk" FOREIGN KEY ("editor_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+CREATE INDEX "note_revisions_note_idx" ON "note_revisions" USING btree ("note_id","created_at");
+`

@@ -1,15 +1,11 @@
 import { ApiError, handle, parseId } from "@/lib/http";
 import { DIFFICULTY_LABEL, LETTERS } from "@/lib/format";
+import { askGemini } from "@/lib/gemini";
 import { extractKeywords, findNotePassages } from "@/lib/note-context";
 import { getQuestion } from "@/lib/questions";
 
 type Ctx = { params: Promise<{ id: string }> };
 type Question = NonNullable<Awaited<ReturnType<typeof getQuestion>>>;
-type GeminiData = {
-  candidates?: { content?: { parts?: { text?: string }[] } }[];
-} | null;
-
-const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
 /** প্রশ্নের তথ্য, নোট-অংশ ও শিক্ষার্থীর প্রশ্ন থেকে Gemini-র জন্য বাংলা নির্দেশনা */
 function buildPrompt(q: Question, passages: { label: string; text: string }[], ask: string): string {
@@ -58,66 +54,6 @@ function buildPrompt(q: Question, passages: { label: string; text: string }[], a
   return lines.join("\n");
 }
 
-async function callGemini(model: string, key: string, prompt: string, withSearch: boolean) {
-  return fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      // প্রয়োজনে মডেল নিজে অনলাইন সোর্স খুঁজে যাচাই করতে পারে
-      ...(withSearch ? { tools: [{ google_search: {} }] } : {}),
-      generationConfig: {
-        temperature: 0.6,
-        maxOutputTokens: 4096,
-        thinkingConfig: { thinkingLevel: "low" },
-      },
-    }),
-    signal: AbortSignal.timeout(60_000),
-  });
-}
-
-/**
- * প্রথমে সার্চ-গ্রাউন্ডিংসহ, পরে টুল ছাড়া চেষ্টা করা হয় — ফ্রি-কোটায় সার্চ-টুলের
- * আলাদা সীমা শেষ হলে বা টুল সমর্থিত না হলেও উত্তর আসতে পারে। ব্যর্থ চেষ্টার
- * স্ট্যাটাস ও কারণ সার্ভার-লগে রাখা হয় যাতে সমস্যা খুঁজে পাওয়া যায়।
- */
-async function askGemini(model: string, key: string, prompt: string) {
-  const withSearchPlan = [true, false, false];
-  let lastStatus = 0;
-  let lastBody = "";
-  for (let i = 0; i < withSearchPlan.length; i++) {
-    if (i > 0) await new Promise((resolve) => setTimeout(resolve, 1200));
-    let response: Response;
-    try {
-      response = await callGemini(model, key, prompt, withSearchPlan[i]);
-    } catch (error) {
-      lastStatus = 0;
-      lastBody = String(error).slice(0, 300);
-      console.error(`gemini attempt ${i + 1} (search=${withSearchPlan[i]}) threw: ${lastBody}`);
-      continue;
-    }
-    if (response.ok) {
-      const data = (await response.json().catch(() => null)) as GeminiData;
-      const explanation = data?.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text ?? "")
-        .join("")
-        .trim();
-      if (explanation) return { explanation, lastStatus: 200 };
-      lastStatus = response.status;
-      lastBody = "ok but empty candidates (finishReason?)";
-      console.error(`gemini attempt ${i + 1} (search=${withSearchPlan[i]}): ${lastBody}`);
-      continue;
-    }
-    lastStatus = response.status;
-    lastBody = (await response.text().catch(() => "")).slice(0, 300);
-    console.error(
-      `gemini attempt ${i + 1} (search=${withSearchPlan[i]}) failed: status=${lastStatus} ${lastBody}`,
-    );
-  }
-  console.error(`gemini all attempts failed: last status=${lastStatus} ${lastBody}`);
-  return { explanation: null, lastStatus };
-}
-
 /** সবার জন্য উন্মুক্ত: প্রশ্নটির জন্য AI-র নিরপেক্ষ মতামত; চাইলে নিজের প্রশ্নও করা যায় */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
   const question = await getQuestion(parseId((await ctx.params).id));
@@ -142,8 +78,8 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   const passages = await findNotePassages(keywords);
   const prompt = buildPrompt(question, passages, ask);
 
-  const { explanation, lastStatus } = await askGemini(model, key, prompt);
-  if (!explanation) {
+  const { answer, lastStatus } = await askGemini(model, key, prompt);
+  if (!answer) {
     throw new ApiError(
       lastStatus === 429 ? 429 : 502,
       lastStatus === 429
@@ -151,5 +87,5 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
         : "AI থেকে ব্যাখ্যা আনা যায়নি। একটু পরে আবার চেষ্টা করুন।",
     );
   }
-  return Response.json({ explanation });
+  return Response.json({ explanation: answer });
 });

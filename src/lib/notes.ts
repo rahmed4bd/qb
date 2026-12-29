@@ -1,6 +1,6 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { chapterNotes } from "@/db/schema";
+import { chapterNotes, noteRevisions } from "@/db/schema";
 
 export type NoteRow = typeof chapterNotes.$inferSelect;
 
@@ -91,19 +91,6 @@ export async function getNote(id: number): Promise<NoteRow | null> {
   return row ?? null;
 }
 
-export type TocEntry = { id: string; level: number; text: string };
-
-/** নোটের h2/h3 শিরোনাম থেকে সূচিপত্র */
-export function noteToc(content: string): TocEntry[] {
-  const entries: TocEntry[] = [];
-  const re = /<h([23]) id="(s\d+)">(.*?)<\/h\1>/g;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(content))) {
-    entries.push({ id: match[2], level: Number(match[1]), text: match[3] });
-  }
-  return entries;
-}
-
 /** তালিকা-কার্ডে দেখানোর ছোট অংশ (HTML ট্যাগ ছাড়া) */
 export function noteExcerpt(content: string, max = 240): string {
   const text = content
@@ -117,4 +104,41 @@ export function noteExcerpt(content: string, max = 240): string {
 export function noteWords(content: string): number {
   const text = content.replace(/<[^>]+>/g, " ");
   return text.split(/\s+/).filter(Boolean).length;
+}
+
+/** পড়ুন-তালিকার জন্য প্রকাশিত সব নোট */
+export async function listPublishedNotes(): Promise<NoteRow[]> {
+  return db
+    .select()
+    .from(chapterNotes)
+    .where(eq(chapterNotes.published, true))
+    .orderBy(desc(chapterNotes.updatedAt));
+}
+
+/** ক্রম-নেভিগেশনের জন্য হালকা তালিকা (শুধু শনাক্তকরণ ও শিরোনাম) */
+export type NoteRef = { id: number; title: string; subjectId: number; topicId: number | null };
+
+export async function listPublishedNoteRefs(): Promise<NoteRef[]> {
+  return db
+    .select({
+      id: chapterNotes.id,
+      title: chapterNotes.title,
+      subjectId: chapterNotes.subjectId,
+      topicId: chapterNotes.topicId,
+    })
+    .from(chapterNotes)
+    .where(eq(chapterNotes.published, true));
+}
+
+/** সম্পাদনার আগে বর্তমান সংস্করণ ইতিহাসে রাখা */
+export async function saveRevision(
+  note: Pick<NoteRow, "id" | "title" | "content">,
+  editorId: number | null,
+): Promise<void> {
+  await db.insert(noteRevisions).values({
+    noteId: note.id,
+    title: note.title,
+    content: note.content,
+    editorId,
+  });
 }

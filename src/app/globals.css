@@ -388,3 +388,85 @@
   outline: 2px solid var(--color-omr-mark);
   outline-offset: 1px;
 }
+
+/* উইকিপিডিয়া-ধাঁচের নোট: সেকশন-শিরোনাম + [সম্পাদনা] লিংক */
+.wiki-h {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.wiki-h h2 {
+  flex: 1;
+  margin: 2.25rem 0 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--color-omr-line);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.wiki-h h3 {
+  flex: 1;
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.wiki-edit {
+  flex: none;
+  align-self: center;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wiki-h:hover .wiki-edit,
+.wiki-edit:focus-visible {
+  opacity: 1;
+}
+.wiki-edit:hover {
+  color: var(--color-omr);
+  background: var(--color-omr-tint);
+}
+@media (hover: none) {
+  .wiki-edit {
+    opacity: 0.55;
+  }
+}
+
+/* ছোট পর্দায় ভাঁজ-খোলা সূচিপত্র */
+.toc-box {
+  margin: 0.5rem 0 1.5rem;
+  border: 1px solid var(--color-omr-line);
+  border-radius: 0.375rem;
+  background: #fff;
+}
+.toc-box > summary {
+  padding: 0.6rem 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.toc-box > summary::-webkit-details-marker {
+  display: none;
+}
+.toc-box > summary::after {
+  content: " ▸";
+  color: var(--color-omr-mark);
+}
+.toc-box[open] > summary::after {
+  content: " ▾";
+}
+.toc-box-body {
+  padding: 0.3rem 0.9rem 0.7rem;
+  font-size: 0.925rem;
+}
+
+/* আগের/পরের অধ্যায় */
+.wiki-prevnext {
+  margin-top: 2rem;
+  border-top: 2px solid var(--color-omr-line);
+  padding-top: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}

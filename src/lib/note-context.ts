@@ -80,7 +80,8 @@ function noteSections(content: string): { path: string[]; text: string }[] {
   return sections;
 }
 
-function scoreSection(hay: string, keywords: string[]): number {
+/** সেকশনে কীওয়ার্ড কতবার মিলেছে তার স্কোর */
+export function scoreSection(hay: string, keywords: string[]): number {
   let score = 0;
   for (const keyword of keywords) {
     let at = hay.indexOf(keyword);

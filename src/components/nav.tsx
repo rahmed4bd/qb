@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, House, LibraryBig, SquarePen, Timer, UserRound } from "lucide-react";
+import { Bookmark, BookOpen, House, LibraryBig, SquarePen, Timer, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/", label: "হোম", icon: House },
   { href: "/banks", label: "প্রশ্নব্যাংক", icon: LibraryBig },
   { href: "/exams", label: "পরীক্ষা", icon: Timer },
+  { href: "/notes", label: "পড়ুন", icon: BookOpen },
   { href: "/saved", label: "সংরক্ষিত", icon: Bookmark },
   { href: "/my", label: "আমার", icon: UserRound },
 ];
@@ -41,7 +42,7 @@ export function TopNav({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
-/** ছোট পর্দায় পাঁচটির বেশি ধরে না; অ্যাডমিনের ‘সংরক্ষিত’ থাকে ‘আমার’ পাতায় */
+/** ছোট পর্দায় ছয়টি আইটেম; অ্যাডমিনের ‘সংরক্ষিত’ থাকে ‘আমার’ পাতায় */
 export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   const path = usePathname();
   const items = ITEMS.map((item) => (isAdmin && item.href === "/saved" ? ADMIN : item));
@@ -49,7 +50,7 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <nav
       aria-label="নিচের মেনু"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-omr-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-omr-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {items.map(({ href, label, icon: Icon }) => (
         <Link
