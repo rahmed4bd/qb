@@ -7,7 +7,10 @@ import { DU_KHA_2023 } from "./papers/du-kha-2023-24";
 import { DU_KHA_2024 } from "./papers/du-kha-2024-25";
 import { BB_AD_2026 } from "./papers/bb-ad-2026";
 import type { PaperSeed } from "./papers/shared";
+import { SAMAS_NOTE } from "./notes/samas";
+import type { NoteSeed } from "./notes/shared";
 import { SCHEMA_SQL } from "./schema-sql";
+import { chapterNotes } from "./schema";
 import {
   appSeeds,
   categories,
@@ -84,6 +87,7 @@ export async function bootstrapDatabase() {
     await seedPaper(tx, BB_AD_2026);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await revisePaper(tx, seed);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await refreshExplanations(tx, seed);
+    await seedNote(tx, SAMAS_NOTE);
   });
 }
 
@@ -314,4 +318,32 @@ async function refreshExplanations(tx: Tx, seed: PaperSeed) {
       .set({ explanation: nfc(q.explanation) })
       .where(eq(questions.id, row.id));
   }
+}
+
+/** অধ্যায়-নোট বসানো (একবারই); ক্যাটাগরি/টপিক না পেলে কিছু করে না */
+async function seedNote(tx: Tx, seed: NoteSeed) {
+  const [first] = await tx
+    .insert(appSeeds)
+    .values({ key: seed.key })
+    .onConflictDoNothing()
+    .returning({ key: appSeeds.key });
+  if (!first) return;
+  const [subject] = await tx
+    .select({ id: subjects.id })
+    .from(subjects)
+    .where(eq(subjects.name, nfc(seed.subject)));
+  if (!subject) return;
+  const topicId = seed.topic
+    ? await resolveTopic(tx, subject.id, nfc(seed.topic), "", true)
+    : null;
+  await tx
+    .insert(chapterNotes)
+    .values({
+      subjectId: subject.id,
+      topicId,
+      title: nfc(seed.title),
+      content: seed.content,
+      published: true,
+    })
+    .onConflictDoNothing();
 }

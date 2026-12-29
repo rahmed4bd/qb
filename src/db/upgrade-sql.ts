@@ -127,6 +127,27 @@ begin
       foreign key ("question_id") references "public"."questions"("id") on delete cascade on update no action;
     create index "paper_questions_question_idx" on "paper_questions" using btree ("question_id");
   end if;
+
+  -- অধ্যায়-নোট (chapter_notes)
+  if to_regclass('public.chapter_notes') is null then
+    create table "chapter_notes" (
+      "id" serial primary key not null,
+      "subject_id" integer not null,
+      "topic_id" integer,
+      "title" text not null,
+      "content" text not null,
+      "published" boolean default true not null,
+      "created_at" timestamp with time zone default now() not null,
+      "updated_at" timestamp with time zone default now() not null
+    );
+    alter table "chapter_notes" add constraint "chapter_notes_subject_id_subjects_id_fk"
+      foreign key ("subject_id") references "public"."subjects"("id") on delete cascade on update no action;
+    alter table "chapter_notes" add constraint "chapter_notes_topic_id_topics_id_fk"
+      foreign key ("topic_id") references "public"."topics"("id") on delete cascade on update no action;
+    create unique index "notes_topic_id_idx" on "chapter_notes" using btree ("topic_id");
+    create unique index "notes_subject_id_idx" on "chapter_notes" using btree ("subject_id")
+      where "chapter_notes"."topic_id" is null;
+  end if;
 end
 $upgrade$;
 `;

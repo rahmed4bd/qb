@@ -212,6 +212,119 @@
       transparent 0.3rem 1.875rem
     );
   }
+
+  /* অধ্যায়-নোটের ভেতরের গঠন (dangerouslySetInnerHTML দিয়ে বসানো) */
+  .note-content {
+    font-family: var(--font-serif);
+    font-size: 1.03125rem;
+    line-height: 1.75;
+  }
+  .note-content h2 {
+    margin: 2.25rem 0 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--color-omr-line);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .note-content h3 {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .note-content h4 {
+    margin: 1.4rem 0 0.4rem;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    color: var(--color-omr);
+  }
+  .note-content p {
+    margin: 0.5rem 0;
+  }
+  .note-content .nc-label {
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .note-content ul {
+    margin: 0.4rem 0 1rem;
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+  .note-content li {
+    margin: 0.15rem 0;
+  }
+  .note-content ul ul {
+    margin: 0.15rem 0;
+  }
+  .note-content table {
+    width: 100%;
+    margin: 0.8rem 0 1.4rem;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .note-content th,
+  .note-content td {
+    border: 1px solid var(--color-omr-line);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .note-content th {
+    background: var(--color-omr-tint);
+    font-weight: 650;
+  }
+  .note-content .nc-callout {
+    margin: 0.8rem 0 1.4rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-omr-line);
+    border-left: 4px solid var(--color-omr);
+    border-radius: 0.375rem;
+    background: var(--color-omr-tint);
+  }
+  .note-content .nc-cols {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+  /* অনুশীলনের প্রকারভিত্তিক গ্রুপ */
+  .note-content .nc-ex-group {
+    margin: 0.6rem 0;
+    border: 1px solid var(--color-omr-line);
+    border-radius: 0.375rem;
+    background: #fff;
+    overflow: hidden;
+  }
+  .note-content .nc-ex-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.9rem;
+    font-weight: 650;
+  }
+  .note-content .nc-ex-group[open] > summary {
+    border-bottom: 1px solid var(--color-omr-line);
+    background: var(--color-omr-tint);
+  }
+  .note-content .nc-ex-count {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .note-content .nc-ex-list {
+    columns: 2;
+    column-gap: 2rem;
+    margin: 0;
+    padding: 0.5rem 1rem 0.75rem 2rem;
+    font-size: var(--text-sm);
+  }
+  .note-content li {
+    break-inside: avoid;
+  }
+  @media (max-width: 640px) {
+    .note-content .nc-cols,
+    .note-content .nc-ex-list {
+      columns: 1;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

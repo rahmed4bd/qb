@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { BookOpen, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BankTabs } from "@/components/bank-tabs";
@@ -7,6 +8,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { Empty, Pagination, QuestionList } from "@/components/question-list";
 import { getUser } from "@/lib/auth";
 import { bn } from "@/lib/format";
+import { getNoteFor, noteExcerpt } from "@/lib/notes";
 import { readFilters, withQuery, type FilterValues, type Params } from "@/lib/params";
 import { listQuestions } from "@/lib/questions";
 import { formTaxonomy, getTaxonomy, locate, withoutEmpty } from "@/lib/taxonomy";
@@ -36,6 +38,8 @@ export default async function QuestionsPage({ searchParams }: Props) {
     subjectId: subject?.id,
     topicId: deepest?.id,
   });
+
+  const note = await getNoteFor(subject?.id, deepest?.id);
 
   const current: FilterValues = {
     ...values,
@@ -98,6 +102,38 @@ export default async function QuestionsPage({ searchParams }: Props) {
           </nav>
         )}
         <h1 className="mb-5 text-3xl">{(deepest ?? subject)?.name ?? "সব প্রশ্ন"}</h1>
+
+        {note && (
+          <div className="mb-6 flex flex-col gap-4 rounded-lg border border-omr-line bg-omr-tint p-4 sm:flex-row sm:p-5">
+            <BookOpen className="size-8 shrink-0 text-omr" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="text-lg">{note.title}</h2>
+              <p className="mt-1 line-clamp-2 text-sm text-muted">{noteExcerpt(note.content)}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href={`/notes/${note.id}`} className="btn btn-line btn-sm">
+                  নোট পড়ুন
+                </Link>
+                {user?.role === "admin" && (
+                  <Link href={`/notes/${note.id}/edit`} className="btn btn-line btn-sm">
+                    <Pencil className="size-4" aria-hidden />
+                    সম্পাদনা
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        {!note && user?.role === "admin" && subject && (
+          <Link
+            href={withQuery("/notes/new", {
+              subject: String(subject.id),
+              topic: String(deepest?.id ?? ""),
+            })}
+            className="link text-sm"
+          >
+            এই অধ্যায়ে নোট যুক্ত করুন
+          </Link>
+        )}
 
         <FilterBar action="/questions" values={current} taxonomy={formTaxonomy(taxonomy)} />
 

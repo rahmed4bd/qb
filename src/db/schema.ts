@@ -89,6 +89,31 @@ export const topics = pgTable(
   ],
 );
 
+/** অধ্যায়ভিত্তিক পড়ার নোট — যেমন ‘সমাস’ অধ্যায়ের বিস্তারিত ব্যাকরণ-নোট */
+export const chapterNotes = pgTable(
+  "chapter_notes",
+  {
+    id: serial("id").primaryKey(),
+    subjectId: integer("subject_id")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    /** খালি হলে পুরো ক্যাটাগরির নোট */
+    topicId: integer("topic_id").references(() => topics.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** পরিচ্ছন্ন HTML — শুধুমাত্র অনুমোদিত ট্যাগ */
+    content: text("content").notNull(),
+    published: boolean("published").notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("notes_topic_id_idx").on(t.topicId),
+    uniqueIndex("notes_subject_id_idx")
+      .on(t.subjectId)
+      .where(sql`${t.topicId} is null`),
+  ],
+);
+
 /** পরীক্ষা, যেমন ‘বিসিএস প্রিলিমিনারি’ */
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
