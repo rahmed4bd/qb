@@ -19,6 +19,16 @@ export type QuestionType = "mcq" | "written";
 export type Difficulty = "easy" | "medium" | "hard";
 export type QuestionStatus = "published" | "pending" | "rejected";
 
+/**
+ * গাণিতিক অংশের ল্যাটেক্স-রূপ; `$...$`-এর ভেতরের অংশ গাণিতিক রাশি হিসেবে
+ * KaTeX দিয়ে রেন্ডার হয় (সেটিং চালু থাকলে)। খালি বা না থাকলে প্লেইন লেখাই দেখায়।
+ */
+export type MathTex = {
+  text?: string;
+  options?: string[];
+  explanation?: string;
+};
+
 /** একটি পরীক্ষার প্রশ্নের অনুলিপি। মূল প্রশ্ন পরে বদলালেও পুরোনো ফলাফল ঠিক থাকে। */
 export type ExamItem = {
   questionId: number;
@@ -29,6 +39,7 @@ export type ExamItem = {
   subject: string;
   /** প্রশ্নপত্র থেকে নেওয়া পরীক্ষায় অংশের নাম, যেমন ‘বাংলা’ */
   section?: string;
+  mathTex?: MathTex | null;
   chosen: number | null;
 };
 
@@ -146,6 +157,8 @@ export const questions = pgTable(
     correctIndex: integer("correct_index"),
     answer: text("answer").notNull().default(""),
     explanation: text("explanation").notNull().default(""),
+    /** গাণিতিক অংশের $...$-সহ ল্যাটেক্স রূপ (ঐচ্ছিক) */
+    mathTex: jsonb("math_tex").$type<MathTex>(),
     difficulty: text("difficulty").$type<Difficulty>().notNull().default("medium"),
     source: text("source").notNull().default(""),
     year: integer("year"),

@@ -27,6 +27,7 @@ const view = {
   correctIndex: questions.correctIndex,
   answer: questions.answer,
   explanation: questions.explanation,
+  mathTex: questions.mathTex,
   difficulty: questions.difficulty,
   source: questions.source,
   year: questions.year,

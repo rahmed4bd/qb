@@ -38,6 +38,7 @@ export const POST = handle(async (req: Request) => {
       options: questions.options,
       correctIndex: questions.correctIndex,
       explanation: questions.explanation,
+      mathTex: questions.mathTex,
       subject: subjects.name,
       category: categories.name,
     })
@@ -65,6 +66,7 @@ export const POST = handle(async (req: Request) => {
     options: r.options,
     correctIndex: r.correctIndex ?? 0,
     explanation: r.explanation,
+    mathTex: r.mathTex ?? undefined,
     subject: r.subject,
     chosen: null,
   }));

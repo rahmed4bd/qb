@@ -1,5 +1,7 @@
 /* সঙ্গে দেওয়া প্রশ্নপত্রগুলোর সাধারণ গঠন */
 
+import type { MathTex } from "../schema";
+
 const SUBJECT = {
   B: "বাংলা ভাষা ও সাহিত্য",
   E: "ইংরেজি",
@@ -21,6 +23,8 @@ export type Mcq = [
   topic: string,
   subTopic: string,
   explanation: string,
+  /** গাণিতিক অংশের $...$-সহ ল্যাটেক্স রূপ (ঐচ্ছিক) */
+  mathTex?: MathTex,
 ];
 
 export type Written = [
@@ -33,7 +37,7 @@ export type Written = [
   explanation: string,
 ];
 
-export const mcq = ([text, options, answer, subject, topic, subTopic, explanation]: Mcq) => ({
+export const mcq = ([text, options, answer, subject, topic, subTopic, explanation, mathTex]: Mcq) => ({
   type: "mcq" as const,
   text,
   options: options as string[],
@@ -44,6 +48,7 @@ export const mcq = ([text, options, answer, subject, topic, subTopic, explanatio
   subject: SUBJECT[subject],
   topic,
   subTopic,
+  ...(mathTex ? { mathTex } : {}),
 });
 
 export const written = ([
@@ -62,6 +67,7 @@ export const written = ([
   answer,
   explanation,
   marks,
+  mathTex: undefined as MathTex | undefined,
   subject: SUBJECT[subject],
   topic,
   subTopic,

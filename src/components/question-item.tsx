@@ -9,6 +9,7 @@ import { flushSync } from "react-dom";
 import { useEditor } from "@/components/editor-context";
 import { QuestionForm } from "@/components/question-form";
 import { api, errorText } from "@/lib/client";
+import { MathText } from "@/components/math-text";
 import { DIFFICULTY_LABEL, LETTERS, STATUS_LABEL, bn, pathText } from "@/lib/format";
 import type { QuestionView } from "@/lib/questions";
 
@@ -117,15 +118,17 @@ export function QuestionItem({
         <div className="min-w-0">
           <Heading className="whitespace-pre-line break-words font-serif font-semibold leading-relaxed">
             {detail ? (
-              lead
+              <MathText text={lead} tex={rest.length === 0 ? q.mathTex?.text : undefined} />
             ) : (
               <Link href={`/questions/${q.id}`} className="hover:text-omr">
-                {lead}
+                <MathText text={lead} tex={rest.length === 0 ? q.mathTex?.text : undefined} />
               </Link>
             )}
           </Heading>
           {rest.length > 0 && (
-            <p className="whitespace-pre-line break-words font-serif text-base">{rest.join("\n")}</p>
+            <p className="whitespace-pre-line break-words font-serif text-base">
+              <MathText text={rest.join("\n")} />
+            </p>
           )}
           {appearances.length > 0 && (
             <p className="text-xs leading-relaxed text-muted">{appearances.join("; ")}</p>
@@ -156,7 +159,11 @@ export function QuestionItem({
                   <span className="bubble font-sans" data-state={state}>
                     {LETTERS[i]}
                   </span>
-                  <span className="min-w-0 break-words">{option}</span>
+                  <MathText
+                    text={option}
+                    tex={q.mathTex?.options?.[i]}
+                    className="min-w-0 break-words"
+                  />
                   {state === "wrong" && (
                     <span className="ml-auto font-sans text-sm font-semibold text-wrong">ভুল</span>
                   )}
@@ -183,7 +190,7 @@ export function QuestionItem({
                 className={`whitespace-pre-line break-words ${q.type === "written" ? "mt-3 text-sm" : ""}`}
               >
                 <strong className="font-semibold">ব্যাখ্যা: </strong>
-                {q.explanation}
+                <MathText text={q.explanation} tex={q.mathTex?.explanation} />
               </p>
             )}
           </div>

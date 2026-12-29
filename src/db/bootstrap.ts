@@ -195,6 +195,7 @@ async function seedPaper(tx: Tx, seed: PaperSeed) {
             correctIndex: q.correctIndex,
             answer: nfc(q.answer),
             explanation: nfc(q.explanation),
+            mathTex: q.mathTex ?? null,
             source: nfc(seed.source),
             subjectId,
             categoryId,

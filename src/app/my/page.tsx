@@ -2,6 +2,7 @@ import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton } from "@/components/delete-button";
+import { LatexSetting } from "@/components/math-text";
 import { Empty, Pagination } from "@/components/question-list";
 import { LogoutButton, SimpleForm } from "@/components/simple-form";
 import { pageUser } from "@/lib/auth";
@@ -40,6 +41,11 @@ export default async function MyPage({
           <LogoutButton />
         </div>
       </div>
+
+      <section className="mt-8 rounded-md border border-omr-line p-4 sm:p-6">
+        <h2 className="mb-4 text-xl">সেটিংস</h2>
+        <LatexSetting />
+      </section>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section>

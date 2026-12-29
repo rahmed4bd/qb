@@ -22,6 +22,7 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
         options: q.options,
         correctIndex: q.correctIndex ?? 0,
         explanation: q.explanation,
+        mathTex: q.mathTex ?? undefined,
         subject: q.subject,
         section: section.name,
         chosen: null,

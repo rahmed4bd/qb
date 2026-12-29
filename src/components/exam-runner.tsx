@@ -3,10 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnswerSheet } from "@/components/answer-sheet";
+import { MathText } from "@/components/math-text";
 import { RequestError, api, errorText } from "@/lib/client";
 import { LETTERS, bn } from "@/lib/format";
+import type { MathTex } from "@/db/schema";
 
-type Item = { text: string; options: string[]; chosen: number | null; section?: string };
+type Item = {
+  text: string;
+  options: string[];
+  chosen: number | null;
+  section?: string;
+  mathTex?: MathTex | null;
+};
 
 export function ExamRunner({
   examId,
@@ -165,7 +173,11 @@ export function ExamRunner({
                 <fieldset>
                   <legend className="flex gap-3 font-serif text-lg font-semibold leading-relaxed">
                     <span className="flex-none font-sans text-omr">{bn(i + 1)}.</span>
-                    <span className="min-w-0 whitespace-pre-line break-words">{item.text}</span>
+                    <MathText
+                      text={item.text}
+                      tex={item.mathTex?.text}
+                      className="min-w-0 whitespace-pre-line break-words"
+                    />
                   </legend>
                   <div className="mt-3 grid gap-1 sm:grid-cols-2 sm:gap-x-4">
                     {item.options.map((option, o) => (
@@ -188,7 +200,11 @@ export function ExamRunner({
                         >
                           {LETTERS[o]}
                         </span>
-                        <span className="min-w-0 break-words font-serif">{option}</span>
+                        <MathText
+                          text={option}
+                          tex={item.mathTex?.options?.[o]}
+                          className="min-w-0 break-words font-serif"
+                        />
                       </label>
                     ))}
                   </div>
