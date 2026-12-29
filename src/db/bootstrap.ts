@@ -5,6 +5,7 @@ import { db } from "./index";
 import { DU_KHA_2022 } from "./papers/du-kha-2022-23";
 import { DU_KHA_2023 } from "./papers/du-kha-2023-24";
 import { DU_KHA_2024 } from "./papers/du-kha-2024-25";
+import { BB_AD_2026 } from "./papers/bb-ad-2026";
 import type { PaperSeed } from "./papers/shared";
 import { SCHEMA_SQL } from "./schema-sql";
 import {
@@ -80,6 +81,7 @@ export async function bootstrapDatabase() {
     await seedPaper(tx, DU_KHA_2024);
     await seedPaper(tx, DU_KHA_2023);
     await seedPaper(tx, DU_KHA_2022);
+    await seedPaper(tx, BB_AD_2026);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await revisePaper(tx, seed);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await refreshExplanations(tx, seed);
   });
