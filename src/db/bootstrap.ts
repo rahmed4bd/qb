@@ -87,6 +87,7 @@ export async function bootstrapDatabase() {
     await seedPaper(tx, BB_AD_2026);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await revisePaper(tx, seed);
     for (const seed of [DU_KHA_2024, DU_KHA_2023, DU_KHA_2022]) await refreshExplanations(tx, seed);
+    await revisePaper(tx, BB_AD_2026);
     await seedNote(tx, SAMAS_NOTE);
   });
 }
@@ -292,7 +293,7 @@ async function revisePaper(tx: Tx, seed: PaperSeed) {
 async function refreshExplanations(tx: Tx, seed: PaperSeed) {
   const [first] = await tx
     .insert(appSeeds)
-    .values({ key: `${seed.key}@r3` })
+    .values({ key: `${seed.key}@r4` })
     .onConflictDoNothing()
     .returning({ key: appSeeds.key });
   if (!first) return;
