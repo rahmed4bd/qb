@@ -104,7 +104,7 @@ export const chapterNotes = pgTable(
     content: text("content").notNull(),
     published: boolean("published").notNull().default(true),
     createdAt: createdAt(),
-    updatedAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("notes_topic_id_idx").on(t.topicId),

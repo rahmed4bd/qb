@@ -26,7 +26,8 @@ CREATE TABLE "chapter_notes" (
 	"title" text NOT NULL,
 	"content" text NOT NULL,
 	"published" boolean DEFAULT true NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE "exams" (
