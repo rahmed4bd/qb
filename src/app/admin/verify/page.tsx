@@ -1,12 +1,19 @@
 import Link from "next/link";
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ne, sql } from "drizzle-orm";
 import { AlertTriangle, CircleCheck, CircleQuestionMark, Clock3 } from "lucide-react";
 import { db } from "@/db";
 import { questions, questionChecks } from "@/db/schema";
 import { pageAdmin } from "@/lib/auth";
 import { bn, formatDate } from "@/lib/format";
 import { countUnverified, countUnreadMismatch } from "@/lib/verify-runner";
-import { VerifyAcceptButton, VerifyResolveButton, VerifyRunButton } from "@/components/verify-controls";
+import type { VerifyIssue } from "@/lib/verify";
+import {
+  VerifyAcceptButton,
+  VerifyAllFixesButton,
+  VerifyFixButton,
+  VerifyResolveButton,
+  VerifyRunButton,
+} from "@/components/verify-controls";
 
 export const metadata = { title: "AI সত্যায়ন — অ্যাডমিন" };
 
@@ -37,6 +44,7 @@ export default async function VerifyPage() {
       reason: questionChecks.reason,
       sources: questionChecks.sources,
       provider: questionChecks.provider,
+      model: questionChecks.model,
       searched: questionChecks.searched,
       resolved: questionChecks.resolved,
       createdAt: questionChecks.createdAt,
@@ -53,6 +61,30 @@ export default async function VerifyPage() {
     .orderBy(desc(questionChecks.createdAt))
     .limit(40);
 
+  // অমিল নয় কিন্তু বানান/স্পেস/যতি-সংশোধনের অপেক্ষায় আছে এমন চেক
+  const pendingFixes = await db
+    .select({
+      id: questionChecks.id,
+      questionId: questionChecks.questionId,
+      verdict: questionChecks.verdict,
+      aiAnswer: questionChecks.aiAnswer,
+      reason: questionChecks.reason,
+      sources: questionChecks.sources,
+      provider: questionChecks.provider,
+      model: questionChecks.model,
+      searched: questionChecks.searched,
+      resolved: questionChecks.resolved,
+      createdAt: questionChecks.createdAt,
+      issues: questionChecks.issues,
+      aiExplanation: questionChecks.aiExplanation,
+      text: questions.text,
+    })
+    .from(questionChecks)
+    .innerJoin(questions, eq(questions.id, questionChecks.questionId))
+    .where(and(ne(questionChecks.verdict, "disagree"), sql`jsonb_array_length(${questionChecks.issues}) > 0`))
+    .orderBy(desc(questionChecks.createdAt))
+    .limit(40);
+
   const checked = totals.match + totals.disagree + totals.uncertain;
 
   return (
@@ -60,9 +92,11 @@ export default async function VerifyPage() {
       <section>
         <h2 className="mb-3 text-xl font-bold">AI সত্যায়ন — অনলাইন উত্তর-যাচাই</h2>
         <p className="mb-4 max-w-3xl text-sm text-muted">
-          প্রতিটি প্রশ্নের চিহ্নিত উত্তর ও ব্যাখ্যা AI নিজে অনলাইনে নির্ভরযোগ্য সোর্স থেকে স্বতন্ত্রভাবে যাচাই করে।
-          অমিল পেলে এখানে নোটিফিকেশন আসে। দৈনিক ক্রন স্বয়ংক্রিয়ভাবে ব্যাচ-ব্যাচ করে চালায়; চাইলে নিচের বাটনে
-          হাতেও চালানো যায়। AI কোনো নোট পড়ে না — কেবল প্রশ্ন, অপশন, উত্তর ও ব্যাখ্যা।
+          প্রতিটি প্রশ্নের চিহ্নিত উত্তর ও ব্যাখ্যা AI নিজে অনলাইনে নির্ভরযোগ্য সোর্স থেকে স্বতন্ত্রভাবে যাচাই করে;
+          প্রতিটি কার্ডে যাচাইকারী মডেল ও তারিখ লেখা থাকে। যাচাইয়ে বানান, স্পেস ও যতি চিহ্নের ভুলও ধরা হয় —
+          প্রতিটি ভুলের পাশে "সংশোধন গ্রহণ করুন" বাটন; ক্লিক করলেই প্রশ্নে সংশোধন প্রয়োগ হয়। অমিল পেলে
+          এখানে নোটিফিকেশন আসে। দৈনিক ক্রন স্বয়ংক্রিয়ভাবে ব্যাচ-ব্যাচ করে চালায়; চাইলে নিচের বাটনে হাতেও
+          চালানো যায়। AI কোনো নোট পড়ে না — কেবল প্রশ্ন, অপশন, উত্তর ও ব্যাখ্যা।
         </p>
         <div className="grid gap-3 sm:grid-cols-4">
           <Stat icon={<CircleCheck className="size-5" aria-hidden />} label="মিলেছে" value={bn(totals.match)} tone="ok" />
@@ -104,6 +138,7 @@ export default async function VerifyPage() {
                   </Link>{" "}
                   <span className="text-muted">
                     · {VERDICT_LABEL.disagree} · {m.provider}
+                    {m.model && ` · ${m.model}`}
                     {m.searched ? " · সার্চ-গ্রাউন্ডেড" : " · সার্চ-ছাড়া"}
                     {m.resolved && " · দেখা হয়েছে"} · {formatDate(m.createdAt)}
                   </span>
@@ -125,15 +160,7 @@ export default async function VerifyPage() {
               {m.authenticity === "appeared" && m.authenticityNote && (
                 <p className="mt-1 text-sm text-green-700">✓ সত্যতা-প্রমাণিত: {m.authenticityNote}</p>
               )}
-              {Array.isArray(m.issues) && (m.issues as { where: string; issue: string }[]).length > 0 && (
-                <ul className="mt-1 list-inside list-disc text-sm text-amber-700">
-                  {(m.issues as { where: string; issue: string }[]).map((issue, i) => (
-                    <li key={i}>
-                      <strong>{issue.where}:</strong> {issue.issue}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <IssueList checkId={m.id} issues={m.issues} />
               {m.reason && <p className="mt-1 text-sm text-muted">{m.reason}</p>}
               {m.aiExplanation && !m.resolved && (
                 <div className="mt-2 rounded-md border border-omr-line bg-white px-3 py-2">
@@ -158,6 +185,84 @@ export default async function VerifyPage() {
           ))}
         </ul>
       </section>
+
+      <section>
+        <h3 className="mb-3 text-lg font-semibold">
+          ছোট-ভুল সংশোধন{" "}
+          <span className="text-sm font-normal text-muted">(বানান/স্পেস/যতি — গ্রহণ করলে সরাসরি প্রশ্নে প্রয়োগ হয়)</span>
+        </h3>
+        {!pendingFixes.length && (
+          <p className="rounded-md border border-omr-line bg-omr-tint px-4 py-6 text-center text-sm">
+            এখনো কোনো সংশোধনযোগ্য ছোট-ভুল ধরা পড়েনি।
+          </p>
+        )}
+        <ul className="flex flex-col gap-3">
+          {pendingFixes.map((m) => (
+            <li
+              key={m.id}
+              className={`rounded-md border px-4 py-3 ${m.resolved ? "border-omr-line bg-omr-tint" : "border-amber-300 bg-amber-50/60"}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm">
+                  <Link href={`/questions/${m.questionId}`} className="link font-semibold">
+                    প্রশ্ন #{bn(m.questionId)}
+                  </Link>{" "}
+                  <span className="text-muted">
+                    · {VERDICT_LABEL[m.verdict as keyof typeof VERDICT_LABEL] ?? m.verdict} · {m.provider}
+                    {m.model && ` · ${m.model}`}
+                    {m.searched ? " · সার্চ-গ্রাউন্ডেড" : " · সার্চ-ছাড়া"}
+                    {m.resolved && " · দেখা হয়েছে"} · {formatDate(m.createdAt)}
+                  </span>
+                </p>
+                <div className="flex gap-2">
+                  {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
+                  {!m.resolved && <VerifyResolveButton checkId={m.id} />}
+                </div>
+              </div>
+              <p className="mt-1.5 line-clamp-2 text-sm">{m.text}</p>
+              <IssueList checkId={m.id} issues={m.issues} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** এক চেকের বানান/স্পেস/যতি-সমস্যার তালিকা — সংশোধনযোগ্য ভুলে ভুল→সঠিক প্রিভিউ + গ্রহণ-বাটন */
+function IssueList({ checkId, issues }: { checkId: number; issues: unknown }) {
+  const list = Array.isArray(issues) ? (issues as VerifyIssue[]) : [];
+  if (!list.length) return null;
+  const fixable = list.filter((issue) => issue.original && issue.corrected).length;
+  return (
+    <div className="mt-2">
+      <p className="text-xs font-semibold text-amber-700">বানান/স্পেস/যতি-সমস্যা ({bn(list.length)}ট):</p>
+      <ul className="mt-1 flex flex-col gap-1.5">
+        {list.map((issue, i) => (
+          <li key={i} className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-sm text-amber-900">
+            <p>
+              <strong>{issue.where}:</strong> {issue.issue}
+            </p>
+            {issue.original && issue.corrected && (
+              <p className="mt-0.5 text-xs">
+                <span className="text-red-700 line-through decoration-red-400">{issue.original}</span>
+                {" → "}
+                <span className="font-semibold text-green-800">{issue.corrected}</span>
+              </p>
+            )}
+            {issue.original && issue.corrected && (
+              <div className="mt-1">
+                <VerifyFixButton checkId={checkId} issueIndex={i} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {fixable >= 2 && (
+        <div className="mt-1.5">
+          <VerifyAllFixesButton checkId={checkId} />
+        </div>
+      )}
     </div>
   );
 }

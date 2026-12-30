@@ -11,7 +11,7 @@ import { askWithSearch } from "@/lib/ai-providers";
 export type VerifyVerdict = "match" | "disagree" | "uncertain";
 export type Authenticity = "appeared" | "not_found" | "uncertain";
 
-export type VerifyIssue = { where: string; issue: string };
+export type VerifyIssue = { where: string; issue: string; original?: string; corrected?: string };
 
 export type VerifyOutcome = {
   verdict: VerifyVerdict;
@@ -77,8 +77,11 @@ export function buildVerifyPrompt(q: VerifyQuestion): string {
     "   - প্রমাণ পেলে 'appeared'; খুঁজেও কিছু মেলেনি তবে 'uncertain' (এটাই ডিফল্ট);",
     "   - কেবল বিশ্বাসযোগ্য সোর্সে ওই পরীক্ষার প্রশ্নপত্র/সমাধান পেয়ে প্রশ্নটির কোনো অংশই তাতে না-মিললে বা",
     "     প্রশ্নটি ভিন্ন-পরীক্ষার বলে স্পষ্ট প্রমাণ পেলে 'not_found'। অনুপস্থিতি-প্রমাণ দুর্লভ — বিরলভাবেই ব্যবহার করবে।",
-    "২. বানান/স্পেস (issues): প্রশ্ন-লেখা ও প্রতিটি বিকল্পে ভুল বানান, বাদ-পড়া/অতিরিক্ত স্পেস, ডুপ্লিকেট শব্দ খোঁজো",
-    "   (বিশেষত বাংলা যুক্তবর্ণ ও মাত্রা)। শুধু নিশ্চিত ভুল জানাও; শৈলীগত পার্থক্য নয়। পরিষ্কার হলে []।",
+    "২. বানান/স্পেস/যতি (issues): প্রশ্ন-লেখা, প্রতিটি বিকল্প ও ব্যাখ্যায় ভুল বানান, বাদ-পড়া/অতিরিক্ত স্পেস, ডুপ্লিকেট শব্দ",
+    "   এবং যতি চিহ্নের ভুল (দাঁড়ি ।, প্রশ্নবোধক ?, কমা, সেমিকোলন, উদ্ধৃতি-চিহ্ন, বন্ধনী, হাইফেন-ড্যাশ ও যতির আশপাশের স্পেস)",
+    "   খোঁজো (বিশেষত বাংলা যুক্তবর্ণ ও মাত্রা)। শুধু নিশ্চিত ভুল জানাও; শৈলীগত পার্থক্য নয়। পরিষ্কার হলে []।",
+    "   প্রতিটি সংশোধনযোগ্য ভুলে 'where' দেবে 'প্রশ্ন' বা 'বিকল্প (ক)'…'বিকল্প (ঘ)' বা 'ব্যাখ্যা'; সাথে 'original' (ভুল-অংশের হুবহু লেখা —",
+    "   ওই অংশে যেমন-আছে তেমন-ই, যাতে খুঁজে বদলানো যায়) ও 'corrected' (সঠিক লেখা)। সংশোধন-প্রস্তাব দেওয়া না-গেলে এ-দুটো খালি রাখবে।",
     "৩. উত্তর (verdict): MCQ হলে সোর্স-ভিত্তিতে নিজের সঠিক উত্তরের অক্ষর বের করো। চিহ্নিত উত্তরের সাথে মিললে match,",
     "   না-মিললে disagree; সিদ্ধান্ত অস্পষ্ট/দ্ব্যর্থক প্রশ্ন হলে uncertain।",
     "   বাতিল-চিহ্নিত প্রশ্নে কোনো বিকল্প সত্যিই সঠিক প্রমাণিত হলে disagree, নইলে match।",
@@ -88,7 +91,7 @@ export function buildVerifyPrompt(q: VerifyQuestion): string {
     "৬. sources: সিদ্ধান্তের ১–৩টি আসল URL।",
     "",
     "উত্তর দেবে শুধু নিচের JSON-টি — কোনো শিরোনাম, মার্কডাউন ব্যাকটিক বা অতিরিক্ত লেখা নয়:",
-    '{"authenticity":"appeared|not_found|uncertain","authenticity_note":"১-২ বাক্য","issues":[{"where":"প্রশ্ন|বিকল্প (ক)","issue":"..."}],"answer_letter":"ক|খ|গ|ঘ|অজানা","verdict":"match|disagree|uncertain","explanation_ok":true,"ai_explanation":"...","reason":"২-৩ বাক্যে সোর্স-ভিত্তিক সিদ্ধান্ত","sources":["url"]}',
+    '{"authenticity":"appeared|not_found|uncertain","authenticity_note":"১-২ বাক্য","issues":[{"where":"প্রশ্ন|বিকল্প (ক)|ব্যাখ্যা","issue":"...","original":"হুবহু ভুল-অংশ","corrected":"সঠিক লেখা"}],"answer_letter":"ক|খ|গ|ঘ|অজানা","verdict":"match|disagree|uncertain","explanation_ok":true,"ai_explanation":"...","reason":"২-৩ বাক্যে সোর্স-ভিত্তিক সিদ্ধান্ত","sources":["url"]}',
   );
   return lines.join("\n");
 }
@@ -129,11 +132,15 @@ function normalizeLetter(raw: string): string {
 function normalizeIssues(raw: unknown): VerifyIssue[] {
   if (!Array.isArray(raw)) return [];
   const out: VerifyIssue[] = [];
-  for (const item of raw.slice(0, 8)) {
+  for (const item of raw.slice(0, 10)) {
     if (item && typeof item === "object") {
-      const where = String((item as Record<string, unknown>).where ?? "").slice(0, 60);
-      const issue = String((item as Record<string, unknown>).issue ?? "").slice(0, 300);
-      if (where && issue) out.push({ where, issue });
+      const rec = item as Record<string, unknown>;
+      const where = String(rec.where ?? "").slice(0, 60);
+      const issue = String(rec.issue ?? "").slice(0, 300);
+      const original = String(rec.original ?? "").trim().slice(0, 300);
+      const corrected = String(rec.corrected ?? "").trim().slice(0, 300);
+      if (!where || !issue) continue;
+      out.push(original && corrected ? { where, issue, original, corrected } : { where, issue });
     } else if (typeof item === "string" && item.trim()) {
       out.push({ where: "—", issue: item.slice(0, 300) });
     }

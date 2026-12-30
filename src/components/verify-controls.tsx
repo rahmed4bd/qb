@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Play, Sparkles } from "lucide-react";
+import { Check, PenLine, Play, Sparkles, WandSparkles } from "lucide-react";
 import { bn } from "@/lib/format";
 
 type Summary = {
@@ -113,6 +113,64 @@ export function VerifyAcceptButton({ checkId }: { checkId: number }) {
     <button type="button" onClick={accept} disabled={busy || done} className="btn btn-sm px-2 text-xs">
       <Sparkles className="size-3.5" aria-hidden />
       {done ? "ব্যাখ্যা অ্যাড হয়েছে" : busy ? "অ্যাড হচ্ছে…" : "এই ব্যাখ্যা প্রশ্নে অ্যাড করুন"}
+    </button>
+  );
+}
+
+/** AI-র চিহ্নিত একটি ছোট-ভুলের (বানান/স্পেস/যতি) সংশোধন-প্রস্তাব গ্রহণ → প্রশ্নে প্রয়োগ */
+export function VerifyFixButton({ checkId, issueIndex }: { checkId: number; issueIndex: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const apply = async () => {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/verify", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ checkId, action: "apply_fix", issueIndex }),
+      });
+      if (response.ok) setDone(true);
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button type="button" onClick={apply} disabled={busy || done} className="btn btn-line btn-sm px-2 text-xs">
+      <PenLine className="size-3.5" aria-hidden />
+      {done ? "সংশোধন হয়েছে" : busy ? "সংশোধন হচ্ছে…" : "সংশোধন গ্রহণ করুন"}
+    </button>
+  );
+}
+
+/** এক চেকের সব ছোট-ভুলের সংশোধন একসাথে গ্রহণ */
+export function VerifyAllFixesButton({ checkId }: { checkId: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const applyAll = async () => {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/verify", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ checkId, action: "apply_all_fixes" }),
+      });
+      if (response.ok) setDone(true);
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button type="button" onClick={applyAll} disabled={busy || done} className="btn btn-sm px-2 text-xs">
+      <WandSparkles className="size-3.5" aria-hidden />
+      {done ? "সব সংশোধন প্রয়োগ হয়েছে" : busy ? "প্রয়োগ হচ্ছে…" : "সব সংশোধন একসাথে গ্রহণ করুন"}
     </button>
   );
 }

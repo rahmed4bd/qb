@@ -118,10 +118,13 @@ export async function runVerifyBatch(limit: number, deadlineMs = 240_000): Promi
         kind: "verify_mismatch",
         title: `প্রশ্ন #${row.id}: ${flags[0]}${flags.length > 1 ? ` +${flags.length - 1}` : ""}`,
         body: [
+          `যাচাইকারী: ${outcome.provider} · ${outcome.model}${outcome.searched ? " · সার্চ-গ্রাউন্ডেড" : ""}`,
           ...flags.slice(1),
           outcome.reason.slice(0, 350),
           outcome.authenticityNote ? `সত্যতা-নোট: ${outcome.authenticityNote.slice(0, 150)}` : "",
-          outcome.issues.length ? `বানান/স্পেস-সমস্যা ${outcome.issues.length}ট` : "",
+          outcome.issues.length
+            ? `বানান/স্পেস/যতি-সমস্যা ${outcome.issues.length}ট (সংশোধন-প্রস্তাবসহ) — /admin/verify থেকে গ্রহণ করলে প্রশ্নে প্রয়োগ হবে`
+            : "",
           outcome.aiExplanation ? "AI-র প্রস্তাবিত ব্যাখ্যা প্রস্তুত — /admin/verify থেকে অ্যাড করা যাবে।" : "",
           outcome.searched ? "" : "(সতর্কতা: সার্চ-সোর্স ছাড়া যাচাই)",
         ]
