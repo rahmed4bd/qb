@@ -9,6 +9,7 @@ import { flushSync } from "react-dom";
 import { useEditor } from "@/components/editor-context";
 import { QuestionForm } from "@/components/question-form";
 import { api, errorText } from "@/lib/client";
+import { GoogleSearchButton } from "@/components/google-search-button";
 import { MathText } from "@/components/math-text";
 import { DIFFICULTY_LABEL, LETTERS, STATUS_LABEL, bn, pathText } from "@/lib/format";
 import type { QuestionView } from "@/lib/questions";
@@ -231,6 +232,12 @@ export function QuestionItem({
           <Bookmark className="size-4" fill={isSaved ? "currentColor" : "none"} aria-hidden />
           {isSaved ? "সংরক্ষিত" : "সংরক্ষণ"}
         </button>
+        <GoogleSearchButton
+          text={q.text}
+          options={q.options}
+          source={q.source}
+          className="btn btn-sm text-omr hover:bg-omr-tint"
+        />
         {editable &&
           !detail &&
           (editor ? (
