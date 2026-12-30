@@ -174,4 +174,32 @@ CREATE TABLE IF NOT EXISTS "note_revisions" (
 ALTER TABLE "note_revisions" ADD CONSTRAINT "note_revisions_note_id_chapter_notes_id_fk" FOREIGN KEY ("note_id") REFERENCES "public"."chapter_notes"("id") ON DELETE cascade ON UPDATE no action;
 ALTER TABLE "note_revisions" ADD CONSTRAINT "note_revisions_editor_id_users_id_fk" FOREIGN KEY ("editor_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
 CREATE INDEX "note_revisions_note_idx" ON "note_revisions" USING btree ("note_id","created_at");
+
+CREATE TABLE IF NOT EXISTS "question_checks" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"question_id" integer NOT NULL,
+	"verdict" text NOT NULL,
+	"ai_answer" text DEFAULT '' NOT NULL,
+	"reason" text DEFAULT '' NOT NULL,
+	"sources" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"provider" text DEFAULT '' NOT NULL,
+	"model" text DEFAULT '' NOT NULL,
+	"searched" boolean DEFAULT false NOT NULL,
+	"explanation_ok" boolean DEFAULT true NOT NULL,
+	"resolved" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+ALTER TABLE "question_checks" ADD CONSTRAINT "question_checks_question_id_questions_id_fk" FOREIGN KEY ("question_id") REFERENCES "public"."questions"("id") ON DELETE cascade ON UPDATE no action;
+CREATE INDEX "question_checks_question_idx" ON "question_checks" USING btree ("question_id");
+CREATE INDEX "question_checks_created_idx" ON "question_checks" USING btree ("created_at");
+
+CREATE TABLE IF NOT EXISTS "admin_notifications" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"kind" text DEFAULT 'verify_mismatch' NOT NULL,
+	"title" text NOT NULL,
+	"body" text DEFAULT '' NOT NULL,
+	"link" text DEFAULT '' NOT NULL,
+	"read" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
 `

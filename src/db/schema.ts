@@ -304,3 +304,42 @@ export const questionSetItems = pgTable(
     index("question_set_items_pos_idx").on(t.setId, t.position),
   ],
 );
+
+/** AI-সত্যায়ন-ফল: প্রতি প্রশ্নের অনলাইন-যাচাইয়ের রেকর্ড (একাধিক চেক থাকতে পারে) */
+export const questionChecks = pgTable(
+  "question_checks",
+  {
+    id: serial("id").primaryKey(),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    /** match | disagree | uncertain */
+    verdict: text("verdict").notNull(),
+    aiAnswer: text("ai_answer").notNull().default(""),
+    reason: text("reason").notNull().default(""),
+    sources: jsonb("sources").notNull().default([]),
+    provider: text("provider").notNull().default(""),
+    model: text("model").notNull().default(""),
+    searched: boolean("searched").notNull().default(false),
+    explanationOk: boolean("explanation_ok").notNull().default(true),
+    /** অ্যাডমিন দেখে ব্যবস্থা নিয়েছেন কিনা */
+    resolved: boolean("resolved").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("question_checks_question_idx").on(t.questionId),
+    index("question_checks_created_idx").on(t.createdAt),
+  ],
+);
+
+/** অ্যাডমিন-নোটিফিকেশন (AI-সত্যায়নের অমিলসহ অন্য ঘটনা) */
+export const adminNotifications = pgTable("admin_notifications", {
+  id: serial("id").primaryKey(),
+  /** verify_mismatch | … (ভবিষ্যতে আরও) */
+  kind: text("kind").notNull().default("verify_mismatch"),
+  title: text("title").notNull(),
+  body: text("body").notNull().default(""),
+  link: text("link").notNull().default(""),
+  read: boolean("read").notNull().default(false),
+  createdAt: createdAt(),
+});

@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Play } from "lucide-react";
+import { bn } from "@/lib/format";
+
+type Summary = {
+  processed: number;
+  match: number;
+  disagree: number;
+  uncertain: number;
+  failed: number;
+  remaining: number;
+  timeCapped: boolean;
+};
+
+/** এক ব্যাচ AI-সত্যায়ন চালানো */
+export function VerifyRunButton({ disabled }: { disabled?: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [error, setError] = useState("");
+
+  const run = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ limit: 20 }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.message || "ব্যাচ চালানো যায়নি।");
+      setSummary(data as Summary);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "অজানা সমস্যা।");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button type="button" onClick={run} disabled={busy || disabled} className="btn btn-line btn-sm self-start">
+        <Play className="size-4" aria-hidden />
+        {busy ? "যাচাই চলছে… (১–৩ মিনিট)" : "২০টি প্রশ্ন অনলাইনে যাচাই করুন"}
+      </button>
+      {summary && (
+        <p className="text-sm text-muted">
+          যাচাই হয়েছে {bn(summary.processed)}ট — মিল {bn(summary.match)}, অমিল{" "}
+          <strong className={summary.disagree ? "text-red-600" : ""}>{bn(summary.disagree)}</strong>, অনিশ্চিত{" "}
+          {bn(summary.uncertain)}, ব্যর্থ {bn(summary.failed)}; বাকি {bn(summary.remaining)}ট
+          {summary.timeCapped ? " (সময়সীমায় থেমেছে)" : ""}।
+        </p>
+      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+/** অমিল-চেক 'resolved' চিহ্নিত করা */
+export function VerifyResolveButton({ checkId }: { checkId: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+
+  const resolve = async () => {
+    setBusy(true);
+    try {
+      await fetch("/api/admin/verify", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ checkId }),
+      });
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button type="button" onClick={resolve} disabled={busy} className="btn btn-line btn-sm px-2 text-xs">
+      <Check className="size-3.5" aria-hidden />
+      দেখা হয়েছে
+    </button>
+  );
+}

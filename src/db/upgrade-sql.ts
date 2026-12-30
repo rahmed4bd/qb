@@ -148,6 +148,39 @@ begin
     create unique index "notes_subject_id_idx" on "chapter_notes" using btree ("subject_id")
       where "chapter_notes"."topic_id" is null;
   end if;
+  -- AI-সত্যায়ন ও অ্যাডমিন-নোটিফিকেশন (পুরোনো ডেটাবেজেও টেবিল নিশ্চিত করা)
+  if to_regclass('public.question_checks') is null then
+    create table "question_checks" (
+      "id" serial primary key not null,
+      "question_id" integer not null,
+      "verdict" text not null,
+      "ai_answer" text default '' not null,
+      "reason" text default '' not null,
+      "sources" jsonb default '[]'::jsonb not null,
+      "provider" text default '' not null,
+      "model" text default '' not null,
+      "searched" boolean default false not null,
+      "explanation_ok" boolean default true not null,
+      "resolved" boolean default false not null,
+      "created_at" timestamp with time zone default now() not null
+    );
+    alter table "question_checks" add constraint "question_checks_question_id_questions_id_fk"
+      foreign key ("question_id") references "public"."questions"("id") on delete cascade on update no action;
+    create index "question_checks_question_idx" on "question_checks" using btree ("question_id");
+    create index "question_checks_created_idx" on "question_checks" using btree ("created_at");
+  end if;
+
+  if to_regclass('public.admin_notifications') is null then
+    create table "admin_notifications" (
+      "id" serial primary key not null,
+      "kind" text default 'verify_mismatch' not null,
+      "title" text not null,
+      "body" text default '' not null,
+      "link" text default '' not null,
+      "read" boolean default false not null,
+      "created_at" timestamp with time zone default now() not null
+    );
+  end if;
 end
 $upgrade$;
 `;

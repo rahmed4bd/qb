@@ -11,10 +11,11 @@ const TABS = [
   ["/admin/sets", "সেট বিল্ডার"],
   ["/admin/terms", "ক্যাটাগরি"],
   ["/admin/import", "ইমপোর্ট"],
+  ["/admin/verify", "AI যাচাই"],
   ["/admin/users", "সদস্য"],
 ] as const;
 
-export function AdminTabs({ pending }: { pending: number }) {
+export function AdminTabs({ pending, mismatches }: { pending: number; mismatches?: number }) {
   const path = usePathname();
   return (
     <nav
@@ -35,6 +36,12 @@ export function AdminTabs({ pending }: { pending: number }) {
             <span className="ml-1.5 rounded-full bg-omr px-2 text-xs font-semibold text-white">
               {bn(pending)}
               <span className="sr-only">টি অপেক্ষায়</span>
+            </span>
+          )}
+          {href === "/admin/verify" && mismatches != null && mismatches > 0 && (
+            <span className="ml-1.5 rounded-full bg-red-600 px-2 text-xs font-semibold text-white">
+              {bn(mismatches)}
+              <span className="sr-only">টি অমিল-নোটিফিকেশন</span>
             </span>
           )}
         </Link>
