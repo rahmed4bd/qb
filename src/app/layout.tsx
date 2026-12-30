@@ -16,7 +16,10 @@ export const metadata: Metadata = {
     "চাকরি, ভর্তি ও বোর্ড পরীক্ষার বাংলা প্রশ্নব্যাংক। ব্যাখ্যাসহ প্রশ্ন অনুশীলন করুন, সময় ধরে পরীক্ষা দিন।",
   applicationName: "qb",
   appleWebApp: { capable: true, title: "qb" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+  icons: {
+    icon: ["/favicon.ico", "/icons/icon-192.png"],
+    apple: "/icons/icon-192.png",
+  },
 };
 
 export const viewport: Viewport = {

@@ -44,7 +44,7 @@ export async function reserveAiSlot(req: Request, user: SessionUser | null): Pro
   if (reserved.rows.length === 0) {
     throw new ApiError(
       429,
-      `আজকের AI-ব্যবহার-সীমা শেষ (দিনে ${limit} বার) — কাল আবার চেষ্টা করুন।`,
+      `কিউবি সহকারীর আজকের ব্যবহার-সীমা শেষ (দিনে ${limit} বার) — কাল আবার চেষ্টা করুন।`,
     );
   }
 }
