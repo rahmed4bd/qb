@@ -88,14 +88,14 @@ export function AiOpinion({ questionId, compact }: { questionId: number; compact
     >
       <summary>
         <Sparkles className="size-4 flex-none text-omr" aria-hidden />
-        <span className="flex-1 font-semibold">কিউবি সহকারীর মতামত</span>
+        <span className="flex-1 font-semibold">কিউবিজ্ঞানীর মতামত</span>
         {!compact && <span className="text-xs font-normal text-muted">নোট ও অনলাইন যাচাইসহ</span>}
       </summary>
       <div className="ai-bar-body">
         {phase === "busy" && (
           <p className="flex items-center gap-2 text-sm text-muted">
             <InfinityLoader className="size-5" />
-            কিউবি সহকারী নোট ও অনলাইন সোর্স মিলিয়ে যাচাই করছে… প্রায় ১০–৩০ সেকেন্ড।
+            কিউবিজ্ঞানী নোট ও অনলাইন সোর্স মিলিয়ে যাচাই করছে… প্রায় ১০–৩০ সেকেন্ড।
           </p>
         )}
         {text && (
@@ -138,7 +138,7 @@ export function AiOpinion({ questionId, compact }: { questionId: number; compact
         </form>
         {answer && (
           <div className="mt-3 rounded-md border border-omr-mark px-3 py-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">কিউবি সহকারীর উত্তর</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">কিউবিজ্ঞানীর উত্তর</p>
             <p className="mt-1 whitespace-pre-line break-words font-serif">{answer}</p>
           </div>
         )}

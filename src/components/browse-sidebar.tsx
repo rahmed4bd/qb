@@ -12,6 +12,7 @@ import type { Place, SubjectNode } from "@/lib/taxonomy";
  */
 
 type BankFacet = { bank: string; count: number };
+type BankGroup = { title: string; banks: BankFacet[] };
 type YearFacet = { year: number | null; count: number };
 
 const SORTS = [
@@ -40,7 +41,7 @@ function Group({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-lg border border-omr-line bg-card">
+    <section className="overflow-hidden rounded-lg border border-omr-line bg-white">
       <h3 className="flex items-center justify-between bg-omr-tint px-3 py-2 text-sm font-bold text-omr">
         {title}
         {clearHref && (
@@ -78,6 +79,7 @@ export function BrowseSidebar({
   years,
   subjects,
   place,
+  extraBanks = [],
 }: {
   path: string;
   values: FilterValues;
@@ -85,6 +87,8 @@ export function BrowseSidebar({
   years: YearFacet[];
   subjects: SubjectNode[];
   place: Place;
+  /** অতিরিক্ত গোনা-গ্রুপ (যেমন বিশ্ববিদ্যালয়) */
+  extraBanks?: BankGroup[];
 }) {
   const currentBank = values.bank ?? "";
   const currentYear = values.year ?? "";
@@ -129,6 +133,20 @@ export function BrowseSidebar({
           />
         ))}
       </Group>
+
+      {extraBanks.map((group) => (
+        <Group key={group.title} title={group.title}>
+          {group.banks.map((b) => (
+            <Row
+              key={b.bank}
+              href={pick({ bank: currentBank === b.bank ? "" : b.bank })}
+              on={currentBank === b.bank}
+              label={b.bank}
+              count={b.count}
+            />
+          ))}
+        </Group>
+      ))}
 
       <Group title="সকল বিষয়">
         <CategoryNav

@@ -513,3 +513,14 @@
     stroke-dasharray: none;
   }
 }
+
+/* ── প্রশ্নপত্র-নির্মাতা (builder) ── */
+.builder-list { grid-template-columns: minmax(0, 1fr); }
+.builder-fit .builder-card { padding: 0.5rem 0.65rem; }
+.builder-fit .builder-card article > div { font-size: 0.95rem; line-height: 1.45; }
+.builder-fit .builder-card ul { margin-top: 0.35rem; }
+.builder-fit .builder-card .ai-bar-body p { font-size: 0.8rem; }
+@media print {
+  .builder-bar-space { display: none; }
+  .print-sheet { border: none; box-shadow: none; padding: 0; }
+}

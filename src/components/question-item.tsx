@@ -22,6 +22,8 @@ type Props = {
   editable?: boolean;
   /** বিস্তারিত পেজে নিজের পেজের লিংক থাকে না */
   detail?: boolean;
+  /** নির্মাতার "উত্তর দেখান" মোড: সঠিক বিকল্পটি সবুজ দেখায় */
+  revealCorrect?: boolean;
   heading?: "h1" | "h2" | "h3" | "h4";
 };
 
@@ -32,6 +34,7 @@ export function QuestionItem({
   signedIn,
   editable,
   detail,
+  revealCorrect,
   heading: Heading = "h3",
 }: Props) {
   const router = useRouter();
@@ -43,7 +46,7 @@ export function QuestionItem({
   const [isSaved, setIsSaved] = useState(saved);
   const [error, setError] = useState("");
 
-  const open = picked !== null || revealed;
+  const open = picked !== null || revealed || revealCorrect === true;
   const correct = q.correctIndex ?? 0;
   // অনুচ্ছেদ বা তালিকাসহ লম্বা প্রশ্নে প্রথম লাইনটি শিরোনাম, বাকিটা সাধারণ লেখা
   const [lead, ...rest] = q.text.split("\n");
@@ -58,7 +61,7 @@ export function QuestionItem({
 
   const stateOf = (i: number) => {
     if (!open) return undefined;
-    if (i === correct) return picked === i ? "right" : "missed";
+    if (i === correct) return picked === i || revealCorrect ? "right" : "missed";
     return picked === i ? "wrong" : undefined;
   };
 

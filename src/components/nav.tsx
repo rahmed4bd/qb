@@ -10,7 +10,7 @@ const ITEMS: { href: string; label: string; short?: string; icon: LucideIcon }[]
   { href: "/banks", label: "প্রশ্নব্যাংক", icon: LibraryBig },
   { href: "/exams", label: "পরীক্ষা", icon: Timer },
   { href: "/notes", label: "পড়ুন", icon: BookOpen },
-  { href: "/questions", label: "কোশ্চেন বিল্ডার", short: "বিল্ডার", icon: ListFilter },
+  { href: "/builder", label: "কোশ্চেন বিল্ডার", short: "বিল্ডার", icon: ListFilter },
   { href: "/saved", label: "সংরক্ষিত", icon: Bookmark },
   { href: "/my", label: "আমার", icon: UserRound },
 ];

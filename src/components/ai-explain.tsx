@@ -48,7 +48,7 @@ export function AiExplain({ question }: { question: QuestionView }) {
   if (phase === "saved") {
     return (
       <div className="mt-6 rounded-md bg-correct-tint px-4 py-3 text-sm font-semibold text-correct">
-        কিউবি সহকারীর ব্যাখ্যাটি প্রশ্নের ব্যাখ্যা হিসেবে সেট হয়েছে।
+        কিউবিজ্ঞানীর ব্যাখ্যাটি প্রশ্নের ব্যাখ্যা হিসেবে সেট হয়েছে।
       </div>
     );
   }
@@ -58,19 +58,19 @@ export function AiExplain({ question }: { question: QuestionView }) {
       {phase === "idle" && (
         <button type="button" className="btn btn-line btn-sm" onClick={generate}>
           <Sparkles className="size-4" aria-hidden />
-          কিউবি সহকারী দিয়ে ব্যাখ্যা তৈরি করুন
+          কিউবিজ্ঞানী দিয়ে ব্যাখ্যা তৈরি করুন
         </button>
       )}
       {phase === "busy" && (
         <p className="flex items-center gap-2 text-sm text-muted">
           <InfinityLoader className="size-5" />
-          কিউবি সহকারী ব্যাখ্যা লিখছে… প্রায় ১০–২০ সেকেন্ড লাগতে পারে।
+          কিউবিজ্ঞানী ব্যাখ্যা লিখছে… প্রায় ১০–২০ সেকেন্ড লাগতে পারে।
         </p>
       )}
       {(phase === "done" || phase === "saving") && (
         <div className="rounded-md border border-omr-mark px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-            কিউবি সহকারীর প্রস্তাব করা ব্যাখ্যা
+            কিউবিজ্ঞানীর প্রস্তাব করা ব্যাখ্যা
           </p>
           <p className="mt-2 whitespace-pre-line break-words font-serif">{text}</p>
           <div className="mt-3 flex flex-wrap gap-2">
