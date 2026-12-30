@@ -8,6 +8,7 @@ import { bn, formatDate } from "@/lib/format";
 import { countUnverified, countUnreadMismatch } from "@/lib/verify-runner";
 import type { VerifyIssue } from "@/lib/verify";
 import {
+  GoogleSearchButton,
   VerifyAcceptButton,
   VerifyAllFixesButton,
   VerifyFixButton,
@@ -54,6 +55,8 @@ export default async function VerifyPage() {
       issues: questionChecks.issues,
       aiExplanation: questionChecks.aiExplanation,
       explanationOk: questionChecks.explanationOk,
+      options: questions.options,
+      source: questions.source,
       text: questions.text,
     })
     .from(questionChecks)
@@ -87,6 +90,8 @@ export default async function VerifyPage() {
       createdAt: questionChecks.createdAt,
       issues: questionChecks.issues,
       aiExplanation: questionChecks.aiExplanation,
+      options: questions.options,
+      source: questions.source,
       text: questions.text,
     })
     .from(questionChecks)
@@ -161,6 +166,7 @@ export default async function VerifyPage() {
                   </span>
                 </p>
                 <div className="flex gap-2">
+                  <GoogleSearchButton text={m.text} options={m.options ?? []} source={m.source} />
                   {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
                   {!m.resolved && <VerifyResolveButton checkId={m.id} />}
                 </div>
@@ -232,6 +238,7 @@ export default async function VerifyPage() {
                   </span>
                 </p>
                 <div className="flex gap-2">
+                  <GoogleSearchButton text={m.text} options={m.options ?? []} source={m.source} />
                   {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
                   {!m.resolved && <VerifyResolveButton checkId={m.id} />}
                 </div>
