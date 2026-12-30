@@ -2,7 +2,8 @@
 -- ২২-রুট + ৬৫-লিফ; নতুন id 600–686 (ইন্টারলিভড), লিগ্যাসি-রুট 275/320/340/343/421 পুনঃব্যবহৃত;
 -- নাম-সংঘর্ষ-লিফ (বানান→370, সন্ধি→393, Preposition→422) লিগ্যাসি-id-তে রি-পয়েন্ট;
 -- আপডেট গার্ড: শুধু 528–552/null আমার-প্রশ্ন (লিগ্যাসি পেপার-যুক্ত 571/573 অস্পৃশ্য);
--- পরীক্ষা-ভিত্তি পুরনো টপিক 528–552 বাদ-রাখা সিদ্ধান্ত ইউজারের-বাকি
+-- পরীক্ষা-ভিত্তি টপিক 528–552 ইউজার-অনুমোদিতভাবে বাদ (2026-12-29) — DELETE রিপ্লে-দরকার নেই,
+--   নতুন-DB-তে ওগুলো আসেই না; লিগ্যাসি ফ্ল্যাট-ট্যাক্সোনমি আপাতত রাখা হয়েছে (ইউজার-সিদ্ধান্ত)
 INSERT INTO topics (id, subject_id, parent_id, name, sort_order) SELECT 600, 15, NULL, 'ব্যাকরণ', 1 WHERE NOT EXISTS (SELECT 1 FROM topics WHERE subject_id = 15 AND name = 'ব্যাকরণ');
 INSERT INTO topics (id, subject_id, parent_id, name, sort_order) SELECT 608, 15, NULL, 'সাহিত্য', 2 WHERE NOT EXISTS (SELECT 1 FROM topics WHERE subject_id = 15 AND name = 'সাহিত্য');
 INSERT INTO topics (id, subject_id, parent_id, name, sort_order) SELECT 612, 16, NULL, 'Grammar', 1 WHERE NOT EXISTS (SELECT 1 FROM topics WHERE subject_id = 16 AND name = 'Grammar');
