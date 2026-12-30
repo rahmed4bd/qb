@@ -29,29 +29,42 @@ async function askGeminiSearch(prompt: string): Promise<ProviderResult | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const response = await fetch(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      tools: [{ google_search: {} }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
-    }),
-    signal: AbortSignal.timeout(75_000),
-  });
-  if (!response.ok) {
-    console.error(`gemini-search failed: status=${response.status} ${(await response.text().catch(() => "")).slice(0, 200)}`);
-    return null;
+  // সার্চ-কোটা/টুল-অসমর্থনে ব্যর্থ হলে একবার সার্চ-ছাড়া চেষ্টা (যেমন ai-explain-এর সিঁড়ি)
+  for (const withSearch of [true, false]) {
+    const response = await fetch(`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        ...(withSearch ? { tools: [{ google_search: {} }] } : {}),
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
+      }),
+      signal: AbortSignal.timeout(75_000),
+    });
+    if (!response.ok) {
+      console.error(
+        `gemini-search(${withSearch}) failed: status=${response.status} ${(await response.text().catch(() => "")).slice(0, 200)}`,
+      );
+      if (withSearch) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        continue;
+      }
+      return null;
+    }
+    const data = (await response.json().catch(() => null)) as GeminiData | null;
+    const candidate = data?.candidates?.[0];
+    const text = candidate?.content?.parts?.map((p) => p.text ?? "").join("").trim() ?? "";
+    if (!text) {
+      console.error(`gemini-search(${withSearch}): empty candidates`);
+      continue;
+    }
+    const sources: WebSource[] = (candidate?.groundingMetadata?.groundingChunks ?? [])
+      .map((chunk) => ({ uri: chunk.web?.uri ?? "", title: chunk.web?.title }))
+      .filter((s) => s.uri)
+      .slice(0, 6);
+    return { text, sources, provider: "gemini", model, searched: sources.length > 0 };
   }
-  const data = (await response.json().catch(() => null)) as GeminiData | null;
-  const candidate = data?.candidates?.[0];
-  const text = candidate?.content?.parts?.map((p) => p.text ?? "").join("").trim() ?? "";
-  if (!text) return null;
-  const sources: WebSource[] = (candidate?.groundingMetadata?.groundingChunks ?? [])
-    .map((chunk) => ({ uri: chunk.web?.uri ?? "", title: chunk.web?.title }))
-    .filter((s) => s.uri)
-    .slice(0, 6);
-  return { text, sources, provider: "gemini", model, searched: sources.length > 0 };
+  return null;
 }
 
 type OpenAiShape = {
