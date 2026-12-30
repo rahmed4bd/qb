@@ -14,6 +14,8 @@ type Item = {
   chosen: number | null;
   section?: string;
   mathTex?: MathTex | null;
+  /** সঠিক উত্তর নেই এমন প্রশ্ন — যেকোনো দাগানোয় ব্যাখ্যা খুলে যায়, নম্বর-গণনায় আসে না */
+  noAnswer?: boolean;
 };
 
 export function ExamRunner({
@@ -36,6 +38,7 @@ export function ExamRunner({
   const [unsaved, setUnsaved] = useState(false);
   const [error, setError] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [revealed, setRevealed] = useState<Record<number, string>>({});
   const dialog = useRef<HTMLDialogElement>(null);
   const latest = useRef(answers);
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -104,6 +107,15 @@ export function ExamRunner({
     latest.current = next;
     setAnswers(next);
     save();
+    // সঠিক উত্তর নেই এমন প্রশ্নে দাগালেই ব্যাখ্যা খুলে যায় (সার্ভার নিল-উত্তর যাচাই করে দেয়)
+    if (value !== null && items[index]?.noAnswer && revealed[index] === undefined) {
+      api(`/api/exams/${examId}/reveal`, "POST", { index })
+        .then((r) => {
+          const explanation = (r as { explanation?: string })?.explanation ?? "";
+          setRevealed((p) => ({ ...p, [index]: explanation }));
+        })
+        .catch(() => {});
+    }
   }
 
   const clock = `${bn(String(Math.floor(left / 60)).padStart(2, "0"))}:${bn(String(left % 60).padStart(2, "0"))}`;
@@ -209,6 +221,17 @@ export function ExamRunner({
                     ))}
                   </div>
                 </fieldset>
+                {item.noAnswer && (
+                  <div className="mt-2 rounded-md bg-omr-tint px-3 py-2 text-sm">
+                    এই প্রশ্নের কোনো নিশ্চিত সঠিক উত্তর নেই — যেকোনো অপশন দাগালে ভুল বা বাদ গণ্য হবে না, নম্বরও কাটা যাবে না।
+                    {revealed[i] !== undefined && (
+                      <span className="mt-1 block whitespace-pre-line">
+                        <strong className="font-semibold">ব্যাখ্যা: </strong>
+                        <MathText text={revealed[i]} />
+                      </span>
+                    )}
+                  </div>
+                )}
                 {answers[i] !== null && (
                   <button
                     type="button"

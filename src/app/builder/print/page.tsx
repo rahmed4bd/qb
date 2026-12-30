@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { PrintButton } from "@/components/print-button";
+import { MathText } from "@/components/math-text";
 import { LETTERS, bn } from "@/lib/format";
 import { questionsByIds, type QuestionView } from "@/lib/questions";
 
@@ -60,13 +61,13 @@ export default async function BuilderPrintPage({
           {rows.map((q, i) => (
             <li key={q.id} className="leading-relaxed">
               <p className="whitespace-pre-line font-serif font-semibold text-lg">
-                {bn(i + 1)}. {q.text}
+                {bn(i + 1)}. <MathText text={q.text} />
               </p>
               {q.type === "mcq" ? (
                 <ul className="mt-1.5 grid gap-x-6 gap-y-1 sm:grid-cols-2">
                   {q.options.map((option, j) => (
                     <li key={j} className="font-serif text-base">
-                      {LETTERS[j]}) {option}
+                      {LETTERS[j]}) <MathText text={option} />
                     </li>
                   ))}
                 </ul>

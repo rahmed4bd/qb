@@ -1,6 +1,6 @@
 import { LETTERS, bn } from "@/lib/format";
 
-type Row = { options: number; chosen: number | null; correct?: number };
+type Row = { options: number; chosen: number | null; correct?: number | null };
 
 /** OMR উত্তরপত্র। পরীক্ষার সময় দাগ দেখায়, ফলাফলে ঠিক-ভুল দেখায়। */
 export function AnswerSheet({ rows, onJump }: { rows: Row[]; onJump?: () => void }) {
@@ -10,16 +10,18 @@ export function AnswerSheet({ rows, onJump }: { rows: Row[]; onJump?: () => void
       <div className="timing-marks mb-2 ml-2 mt-[1.25rem] w-2.5 flex-none" aria-hidden />
       <ol className="min-w-0 flex-1 px-2 py-2">
         {rows.map((row, i) => {
-          const graded = row.correct !== undefined;
+          const graded = row.correct !== undefined && row.correct !== null;
           const status = graded
             ? row.chosen === null
               ? "উত্তর দেননি"
               : row.chosen === row.correct
                 ? "সঠিক"
                 : "ভুল"
-            : row.chosen === null
-              ? "বাকি"
-              : `${LETTERS[row.chosen]} দাগানো`;
+            : row.correct === null
+              ? "সঠিক উত্তর নেই"
+              : row.chosen === null
+                ? "বাকি"
+                : `${LETTERS[row.chosen]} দাগানো`;
           return (
             <li key={i} className={i % 2 === 0 ? "bg-omr-tint" : ""}>
               <a

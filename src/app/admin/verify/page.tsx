@@ -4,6 +4,7 @@ import { AlertTriangle, CircleCheck, CircleQuestionMark, Clock3 } from "lucide-r
 import { db } from "@/db";
 import { questions, questionChecks } from "@/db/schema";
 import { pageAdmin } from "@/lib/auth";
+import { MathText } from "@/components/math-text";
 import { bn, formatDate } from "@/lib/format";
 import { countUnverified, countUnreadMismatch } from "@/lib/verify-runner";
 import type { VerifyIssue } from "@/lib/verify";
@@ -173,7 +174,7 @@ export default async function VerifyPage() {
                   {!m.resolved && <VerifyResolveButton checkId={m.id} />}
                 </div>
               </div>
-              <p className="mt-1.5 line-clamp-2 text-sm">{m.text}</p>
+              <p className="mt-1.5 line-clamp-2 text-sm"><MathText text={m.text} /></p>
               <p className="mt-1 text-sm font-medium text-red-700">AI-র উত্তর: {m.aiAnswer || "—"}</p>
               {!m.explanationOk && <p className="mt-1 text-sm text-red-700">⚠ ব্যাখ্যায় ত্রুটি ধরা পড়েছে।</p>}
               {m.authenticity === "not_found" && (
@@ -245,7 +246,7 @@ export default async function VerifyPage() {
                   {!m.resolved && <VerifyResolveButton checkId={m.id} />}
                 </div>
               </div>
-              <p className="mt-1.5 line-clamp-2 text-sm">{m.text}</p>
+              <p className="mt-1.5 line-clamp-2 text-sm"><MathText text={m.text} /></p>
               <IssueList checkId={m.id} issues={m.issues} />
             </li>
           ))}

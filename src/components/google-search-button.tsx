@@ -45,10 +45,15 @@ function loadCseScript(): Promise<void> {
   return cseScript;
 }
 
+/** ছবি-মার্কডাউন বাদ এবং ল্যাটেক্স-$ খোলা — কোয়েরিতে কাঁচা মার্কআপ যাবে না */
+function clean(s: string): string {
+  return s.replace(/\s*!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\$([^$]*)\$/g, "$1");
+}
+
 function buildQuery(text: string, options: string[], source: string): string {
   return [
-    text,
-    ...options.map((option, i) => `${LETTERS[i] ?? bn(i + 1)}) ${option}`),
+    clean(text),
+    ...options.map((option, i) => `${LETTERS[i] ?? bn(i + 1)}) ${clean(option)}`),
     source ? `(${source})` : "",
   ]
     .filter(Boolean)

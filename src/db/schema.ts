@@ -34,7 +34,8 @@ export type ExamItem = {
   questionId: number;
   text: string;
   options: string[];
-  correctIndex: number;
+  /** নিল (null) মানে সঠিক উত্তর নেই — যেকোনো দাগানো নম্বর-গণনায় আসে না */
+  correctIndex: number | null;
   explanation: string;
   subject: string;
   /** প্রশ্নপত্র থেকে নেওয়া পরীক্ষায় অংশের নাম, যেমন ‘বাংলা’ */

@@ -7,8 +7,10 @@ import { ApiError } from "@/lib/http";
 const GRACE_MS = 15_000;
 
 function grade(items: ExamItem[], negativeMark: number) {
-  const correct = items.filter((i) => i.chosen === i.correctIndex).length;
-  const wrong = items.filter((i) => i.chosen !== null && i.chosen !== i.correctIndex).length;
+  // সঠিক উত্তর নেই এমন প্রশ্নে (correctIndex নিল) যেকোনো দাগানো সঠিক-ভুল বা কাটা গণ্য হয় না
+  const gradable = items.filter((i) => i.correctIndex !== null);
+  const correct = gradable.filter((i) => i.chosen === i.correctIndex).length;
+  const wrong = gradable.filter((i) => i.chosen !== null && i.chosen !== i.correctIndex).length;
   return { correct, wrong, score: correct - wrong * negativeMark };
 }
 
@@ -100,7 +102,7 @@ export function subjectAccuracy(rows: { items: ExamItem[]; submittedAt: Date | n
   for (const row of rows) {
     if (!row.submittedAt) continue;
     for (const item of row.items) {
-      if (item.chosen === null) continue;
+      if (item.correctIndex === null || item.chosen === null) continue;
       const s = stats.get(item.subject) ?? { answered: 0, correct: 0 };
       s.answered += 1;
       if (item.chosen === item.correctIndex) s.correct += 1;

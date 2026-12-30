@@ -49,6 +49,8 @@ export function QuestionItem({
   const [error, setError] = useState("");
 
   const open = picked !== null || revealed || revealCorrect === true;
+  /** সঠিক উত্তর নেই এমন প্রশ্ন — কোনো দাগ সঠিক/ভুল দেখায় না, দাগালেই ব্যাখ্যা খোলে */
+  const noAnswer = q.correctIndex === null;
   const correct = q.correctIndex ?? 0;
   // অনুচ্ছেদ বা তালিকাসহ লম্বা প্রশ্নে প্রথম লাইনটি শিরোনাম, বাকিটা সাধারণ লেখা
   const [lead, ...rest] = q.text.split("\n");
@@ -62,7 +64,7 @@ export function QuestionItem({
   }
 
   const stateOf = (i: number) => {
-    if (!open) return undefined;
+    if (!open || noAnswer) return undefined;
     if (i === correct) return picked === i || revealCorrect ? "right" : "missed";
     return picked === i ? "wrong" : undefined;
   };
@@ -185,6 +187,11 @@ export function QuestionItem({
       )}
 
       <div aria-live="polite">
+        {open && noAnswer && q.type === "mcq" && (
+          <p className="mt-3 rounded-md bg-omr-tint px-4 py-2 text-sm font-medium">
+            এই প্রশ্নের কোনো নিশ্চিত সঠিক উত্তর নেই — যেকোনো অপশন দাগালে ভুল বা বাদ গণ্য হবে না, নম্বরও কাটা যাবে না।
+          </p>
+        )}
         {open && (q.type === "written" || q.explanation) && (
           <div className="mt-3 rounded-md bg-omr-tint px-4 py-3">
             {q.type === "written" && (
