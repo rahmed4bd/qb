@@ -8,7 +8,7 @@ import { runVerifyBatch } from "@/lib/verify-runner";
 import type { VerifyIssue } from "@/lib/verify";
 
 /** অনুমোদিত PATCH-অ্যাকশন */
-const ACTIONS = new Set(["resolve", "accept", "apply_fix", "apply_all_fixes"]);
+const ACTIONS = new Set(["resolve", "accept", "apply_fix", "apply_all_fixes", "set_explanation"]);
 const LETTER_INDEX: Record<string, number> = { ক: 0, খ: 1, গ: 2, ঘ: 3 };
 
 type CheckForFix = { id: number; questionId: number; issues: unknown };
@@ -127,7 +127,13 @@ export const POST = handle(async (req: Request) => {
 
 export const PATCH = handle(async (req: Request) => {
   await requireAdmin();
-  const body = (await req.json().catch(() => ({}))) as { checkId?: unknown; action?: unknown; issueIndex?: unknown };
+  const body = (await req.json().catch(() => ({}))) as {
+    checkId?: unknown;
+    action?: unknown;
+    issueIndex?: unknown;
+    explanation?: unknown;
+    sourceUrl?: unknown;
+  };
   const checkId = Number(body.checkId);
   if (!Number.isInteger(checkId) || checkId <= 0) throw new ApiError(422, "চেক-আইডি ভুল।");
   const action = typeof body.action === "string" ? body.action : "resolve";
@@ -156,6 +162,29 @@ export const PATCH = handle(async (req: Request) => {
       body.issueIndex,
     );
     return Response.json({ ok: true, action, ...result });
+  }
+
+  // অ্যাডমিন গুগল-সার্চ থেকে পাওয়া ব্যাখ্যা হুবহু প্রশ্নে বসালেন — পুরনো ব্যাখ্যা বদলে যায়
+  if (action === "set_explanation") {
+    const pasted = String(body.explanation ?? "").trim();
+    if (pasted.length < 10) throw new ApiError(422, "ব্যাখ্যা খুব ছোট বা খালি।");
+    const sourceUrl = String(body.sourceUrl ?? "").trim().slice(0, 500);
+    const finalText = /^https?:\/\//i.test(sourceUrl) ? `${pasted}\n\nসূত্র: ${sourceUrl}` : pasted;
+    await db
+      .update(questions)
+      .set({ explanation: finalText, updatedAt: new Date() })
+      .where(eq(questions.id, check.questionId));
+    // সংশোধনযোগ্য ছোট-সমস্যা বাকি না-থাকলে চেকও সম্পন্ন; নোটিফিকেশন পড়া-হিসেবে চিহ্নিত
+    const issues = Array.isArray(check.issues) ? (check.issues as VerifyIssue[]) : [];
+    const fixableLeft = issues.some((issue) => issue.original && issue.corrected);
+    if (!fixableLeft) {
+      await db.update(questionChecks).set({ resolved: true }).where(eq(questionChecks.id, checkId));
+    }
+    await db
+      .update(adminNotifications)
+      .set({ read: true })
+      .where(eq(adminNotifications.link, `/questions/${check.questionId}`));
+    return Response.json({ ok: true, action, resolved: !fixableLeft });
   }
 
   if (action === "accept") {

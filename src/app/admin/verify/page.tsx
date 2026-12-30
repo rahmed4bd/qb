@@ -9,6 +9,7 @@ import { countUnverified, countUnreadMismatch } from "@/lib/verify-runner";
 import type { VerifyIssue } from "@/lib/verify";
 import {
   GoogleSearchButton,
+  SetExplanationButton,
   VerifyAcceptButton,
   VerifyAllFixesButton,
   VerifyFixButton,
@@ -167,6 +168,7 @@ export default async function VerifyPage() {
                 </p>
                 <div className="flex gap-2">
                   <GoogleSearchButton text={m.text} options={m.options ?? []} source={m.source} />
+                  {!m.resolved && <SetExplanationButton checkId={m.id} />}
                   {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
                   {!m.resolved && <VerifyResolveButton checkId={m.id} />}
                 </div>

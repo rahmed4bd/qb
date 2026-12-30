@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, PenLine, Play, Sparkles, WandSparkles } from "lucide-react";
+import { Check, ClipboardPaste, PenLine, Play, Sparkles, WandSparkles } from "lucide-react";
 import { bn } from "@/lib/format";
 
 type Summary = {
@@ -172,6 +172,82 @@ export function VerifyAllFixesButton({ checkId }: { checkId: number }) {
       <WandSparkles className="size-3.5" aria-hidden />
       {done ? "সব সংশোধন প্রয়োগ হয়েছে" : busy ? "প্রয়োগ হচ্ছে…" : "সব সংশোধন একসাথে গ্রহণ করুন"}
     </button>
+  );
+}
+
+/**
+ * অ্যাডমিন গুগল-সার্চে পাওয়া ব্যাখ্যা হুবহু প্রশ্নে বসানো — যেমন-পেস্ট তেমন-সংরক্ষণ।
+ * ঐচ্ছিক সূত্র-লিংক দিলে ব্যাখ্যার শেষে "সূত্র: …" লাইন যোগ হয়; পুরনো ব্যাখ্যা বদলে যায়।
+ */
+export function SetExplanationButton({ checkId }: { checkId: number }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  const save = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/verify", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ checkId, action: "set_explanation", explanation: text, sourceUrl: url }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { message?: string };
+      if (!response.ok) throw new Error(data?.message || "বসানো যায়নি।");
+      setDone(true);
+      setOpen(false);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "অজানা সমস্যা।");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (done && !open) {
+    return <span className="text-xs font-semibold text-green-700">ব্যাখ্যা বসানো হয়েছে ✓</span>;
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-1.5">
+      <button type="button" onClick={() => setOpen(!open)} className="btn btn-line btn-sm w-fit px-2 text-xs">
+        <ClipboardPaste className="size-3.5" aria-hidden />
+        {open ? "প্যানেল বন্ধ করুন" : "নিজের ব্যাখ্যা বসান"}
+      </button>
+      {open && (
+        <div className="flex w-full flex-col gap-1.5 rounded-md border border-omr-line bg-white px-3 py-2">
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={5}
+            placeholder="গুগল-সার্চে পাওয়া ব্যাখ্যা এখানে পেস্ট করুন — হুবহু এমনই প্রশ্নে বসবে"
+            className="w-full rounded border border-omr-line px-2 py-1.5 text-sm"
+          />
+          <input
+            type="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="সূত্রের লিংক (ঐচ্ছিক) — https://…"
+            className="w-full rounded border border-omr-line px-2 py-1.5 text-xs"
+          />
+          <p className="text-xs text-muted">পুরনো ব্যাখ্যা সম্পূর্ণ বদলে যাবে; সূত্র দিলে শেষে "সূত্র: লিংক" যোগ হবে।</p>
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          <div className="flex gap-2">
+            <button type="button" onClick={save} disabled={busy || text.trim().length < 10} className="btn btn-sm px-2 text-xs">
+              {busy ? "বসানো হচ্ছে…" : "বসিয়ে দিন"}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="btn btn-line btn-sm px-2 text-xs">
+              বাতিল
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
