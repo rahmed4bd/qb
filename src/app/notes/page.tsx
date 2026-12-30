@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight, Clock3 } from "lucide-react";
 import { formatDate, bn } from "@/lib/format";
 import { listPublishedNotes, noteExcerpt, noteWords } from "@/lib/notes";
+import { NotebookLmButton } from "@/components/notebook-lm-button";
 import { getTaxonomy } from "@/lib/taxonomy";
 
 export const metadata: Metadata = { title: "পড়ুন — অধ্যায়-নোট" };
@@ -93,20 +94,22 @@ export default async function NotesIndexPage() {
 function NoteCard({ item }: { item: Item }) {
   const minutes = Math.max(1, Math.round(item.words / 180));
   return (
-    <Link
-      href={`/notes/${item.id}`}
-      className="group flex h-full flex-col rounded-md border border-omr-line bg-white px-4 py-3 transition hover:border-omr hover:bg-omr-tint"
-    >
-      <h3 className="flex items-center gap-1 font-semibold group-hover:text-omr">
-        {item.title}
-        <ChevronRight className="size-4 flex-none" aria-hidden />
-      </h3>
-      {item.topicPath && <p className="mt-0.5 text-xs font-medium text-omr">{item.topicPath}</p>}
-      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{item.excerpt}</p>
-      <p className="mt-2 flex items-center gap-1 text-xs text-muted">
-        <Clock3 className="size-3.5" aria-hidden />
-        প্রায় {bn(minutes)} মিনিটের পঠন · {bn(item.words)} শব্দ · হালনাগাদ {formatDate(item.updatedAt)}
-      </p>
-    </Link>
+    <div className="group flex h-full flex-col rounded-md border border-omr-line bg-white px-4 py-3 transition hover:border-omr hover:bg-omr-tint">
+      <Link href={`/notes/${item.id}`} className="min-w-0 flex-1">
+        <h3 className="flex items-center gap-1 font-semibold group-hover:text-omr">
+          {item.title}
+          <ChevronRight className="size-4 flex-none" aria-hidden />
+        </h3>
+        {item.topicPath && <p className="mt-0.5 text-xs font-medium text-omr">{item.topicPath}</p>}
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">{item.excerpt}</p>
+      </Link>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-1 text-xs text-muted">
+          <Clock3 className="size-3.5" aria-hidden />
+          প্রায় {bn(minutes)} মিনিটের পঠন · {bn(item.words)} শব্দ · হালনাগাদ {formatDate(item.updatedAt)}
+        </p>
+        <NotebookLmButton noteId={item.id} noteTitle={item.title} compact />
+      </div>
+    </div>
   );
 }
