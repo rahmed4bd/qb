@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, History, Pencil } from "lucide-react";
 import { AiNoteBar } from "@/components/ai-note-bar";
+import { NotebookLmButton } from "@/components/notebook-lm-button";
 import { getUser } from "@/lib/auth";
 import { formatDate, bn } from "@/lib/format";
 import { listPublishedNoteRefs, getNote, noteWords } from "@/lib/notes";
@@ -92,6 +93,7 @@ export default async function NotePage({ params }: Props) {
           {words} শব্দ · হালনাগাদ {formatDate(note.updatedAt)}
           {!note.published && " · (অপ্রকাশিত)"}
         </span>
+        {note.published && <NotebookLmButton noteId={note.id} noteTitle={note.title} />}
         {canEdit && (
           <Link href={`/notes/${note.id}/history`} className="link inline-flex items-center gap-1">
             <History className="size-4" aria-hidden />
