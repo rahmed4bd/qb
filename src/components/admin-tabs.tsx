@@ -8,6 +8,7 @@ const TABS = [
   ["/admin", "প্রশ্ন"],
   ["/admin/review", "যাচাই"],
   ["/admin/banks", "প্রশ্নপত্র"],
+  ["/admin/sets", "সেট বিল্ডার"],
   ["/admin/terms", "ক্যাটাগরি"],
   ["/admin/import", "ইমপোর্ট"],
   ["/admin/users", "সদস্য"],

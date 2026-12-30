@@ -275,3 +275,32 @@ export const appSeeds = pgTable("app_seeds", {
   key: text("key").primaryKey(),
   appliedAt: createdAt(),
 });
+
+/** অ্যাডমিন-বিল্ডারে বাছাই করা কাস্টম প্রশ্ন-সেট — শেয়ার + মক-পরীক্ষার ভিত্তি */
+export const questionSets = pgTable("question_sets", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  /** শেয়ার-লিঙ্কের র্যান্ডম টোকেন: /sets/[slug] */
+  slug: text("slug").notNull().unique(),
+  createdBy: integer("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  updatedAt: createdAt(),
+});
+
+export const questionSetItems = pgTable(
+  "question_set_items",
+  {
+    setId: integer("set_id")
+      .notNull()
+      .references(() => questionSets.id, { onDelete: "cascade" }),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.setId, t.questionId] }),
+    index("question_set_items_pos_idx").on(t.setId, t.position),
+  ],
+);

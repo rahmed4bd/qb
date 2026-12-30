@@ -470,3 +470,23 @@
   justify-content: space-between;
   gap: 1rem;
 }
+
+/* ── সেট-শেয়ার পেজ: প্রিন্ট/PDF ── */
+@media print {
+  .no-print,
+  nav,
+  header button,
+  footer {
+    display: none !important;
+  }
+  .question-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  details > div {
+    display: block !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
