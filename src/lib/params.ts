@@ -9,6 +9,10 @@ export type FilterValues = {
   level: string;
   status: string;
   order: string;
+  /** চাকরি-পরীক্ষার গ্রুপ (papers.bank) — ঐচ্ছিক */
+  bank?: string;
+  /** প্রশ্নের বছর — ঐচ্ছিক */
+  year?: string;
 };
 
 /** ঠিকানার (URL) বাছাইগুলো পড়া; অচেনা মান উপেক্ষা করা হয় */
@@ -30,6 +34,8 @@ export function readFilters(params: Params) {
     level: get("level"),
     status: get("status"),
     order: get("order"),
+    bank: get("bank"),
+    year: get("year"),
   };
   return {
     values,
@@ -41,7 +47,9 @@ export function readFilters(params: Params) {
       type: oneOf("type", ["mcq", "written"]),
       difficulty: oneOf("level", ["easy", "medium", "hard"]),
       status: oneOf("status", ["published", "pending", "rejected"]),
-      order: oneOf("order", ["new"]),
+      order: oneOf("order", ["new", "old"]),
+      bank: values.bank || undefined,
+      year: id("year"),
       page: id("page"),
     },
   };

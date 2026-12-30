@@ -71,8 +71,14 @@ export type QuestionFilter = {
   status?: QuestionStatus;
   authorId?: number;
   savedBy?: number;
-  /** book = বইয়ের মতো ক্যাটাগরি ধরে (ক্রমিক স্থির থাকে), new = নতুনটি আগে */
-  order?: "book" | "new";
+  /** book = বইয়ের মতো ক্যাটাগরি ধরে (ক্রমিক স্থির থাকে), new = নতুনটি আগে, old = পুরনোটি আগে */
+  order?: "book" | "new" | "old";
+  /** চাকরি-পরীক্ষার গ্রুপ (papers.bank) */
+  bank?: string;
+  /** প্রশ্নের বছর */
+  year?: number;
+  /** এক পৃষ্ঠায় কত প্রশ্ন (ডিফল্ট PER_PAGE) */
+  per?: number;
   page?: number;
 };
 
@@ -138,17 +144,31 @@ export async function listQuestions(filter: QuestionFilter) {
     );
   }
 
+  if (filter.bank) {
+    where.push(
+      sql`exists (select 1 from paper_questions pq join papers p on p.id = pq.paper_id where pq.question_id = ${questions.id} and p.bank = ${filter.bank})`,
+    );
+  }
+  if (filter.year) where.push(eq(questions.year, filter.year));
+
   const condition = and(...where);
+  const per = Math.min(Math.max(1, filter.per ?? PER_PAGE), 100);
   const [{ total }] = await db.select({ total: count() }).from(questions).where(condition);
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const pages = Math.max(1, Math.ceil(total / per));
   const page = Math.min(Math.max(1, Math.floor(filter.page ?? 1)), pages);
   const rows = await baseQuery()
     .where(condition)
-    .orderBy(...(filter.order === "new" ? [desc(questions.id)] : bookOrder))
-    .limit(PER_PAGE)
-    .offset((page - 1) * PER_PAGE);
+    .orderBy(
+      ...(filter.order === "new"
+        ? [desc(questions.id)]
+        : filter.order === "old"
+          ? [asc(questions.id)]
+          : bookOrder),
+    )
+    .limit(per)
+    .offset((page - 1) * per);
   /** first = এই পাতার প্রথম প্রশ্নের ক্রমিক */
-  return { rows, total, page, pages, first: (page - 1) * PER_PAGE + 1 };
+  return { rows, total, page, pages, first: (page - 1) * per + 1 };
 }
 
 export async function getQuestion(id: number): Promise<QuestionView | null> {
