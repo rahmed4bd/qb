@@ -1,4 +1,5 @@
 import { ApiError, handle, parseId } from "@/lib/http";
+import { KUBIJNANI_ENABLED } from "@/lib/feature-flags";
 import { DIFFICULTY_LABEL, LETTERS } from "@/lib/format";
 import { askGemini } from "@/lib/gemini";
 import { getQuestion } from "@/lib/questions";
@@ -51,6 +52,7 @@ function buildPrompt(q: Question, ask: string): string {
 
 /** সবার জন্য উন্মুক্ত: প্রশ্নটির জন্য AI-র নিরপেক্ষ মতামত; চাইলে নিজের প্রশ্নও করা যায় */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  if (!KUBIJNANI_ENABLED) throw new ApiError(503, "কিউবিজ্ঞানী সাময়িকভাবে বন্ধ আছে।");
   const user = await getUser();
   const question = await getQuestion(parseId((await ctx.params).id));
   if (!question) throw new ApiError(404, "প্রশ্নটি খুঁজে পাওয়া যায়নি।");

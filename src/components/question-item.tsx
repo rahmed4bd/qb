@@ -2,6 +2,7 @@
 
 import { Bookmark, Pencil, RotateCcw } from "lucide-react";
 import { AiOpinion } from "@/components/ai-opinion";
+import { KUBIJNANI_ENABLED } from "@/lib/feature-flags";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -271,7 +272,7 @@ export function QuestionItem({
           {[q.category, DIFFICULTY_LABEL[q.difficulty]].join(", ")}
         </span>
       </p>
-      <AiOpinion questionId={q.id} compact={!detail} />
+      {KUBIJNANI_ENABLED && <AiOpinion questionId={q.id} compact={!detail} />}
     </article>
   );
 }

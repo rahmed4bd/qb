@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, History, Pencil } from "lucide-react";
 import { AiNoteBar } from "@/components/ai-note-bar";
+import { KUBIJNANI_ENABLED } from "@/lib/feature-flags";
 import { NotebookLmButton } from "@/components/notebook-lm-button";
 import { getUser } from "@/lib/auth";
 import { formatDate, bn } from "@/lib/format";
@@ -170,7 +171,7 @@ export default async function NotePage({ params }: Props) {
             );
           })}
 
-          <AiNoteBar noteId={note.id} noteTitle={note.title} signedIn={Boolean(user)} />
+          {KUBIJNANI_ENABLED && <AiNoteBar noteId={note.id} noteTitle={note.title} signedIn={Boolean(user)} />}
 
           {prev && (
             <nav aria-label="অধ্যায় বদল" className="wiki-prevnext">

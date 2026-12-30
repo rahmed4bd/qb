@@ -1,4 +1,5 @@
 import { ApiError, handle, parseId, readJson } from "@/lib/http";
+import { KUBIJNANI_ENABLED } from "@/lib/feature-flags";
 import { askGemini } from "@/lib/gemini";
 import { extractKeywords, scoreSection, stripHtml } from "@/lib/note-context";
 import { getNote } from "@/lib/notes";
@@ -38,6 +39,7 @@ function pickPassages(content: string, question: string, maxSections = 4, maxCha
  * নোটের প্রাসঙ্গিক অংশ + প্রয়োজনে অনলাইন-সার্চ মিলিয়ে নিরপেক্ষ উত্তর।
  */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  if (!KUBIJNANI_ENABLED) throw new ApiError(503, "কিউবিজ্ঞানী সাময়িকভাবে বন্ধ আছে।");
   const user = await getUser();
   if (!user) throw new ApiError(401, "নোটের AI সহায়তা ব্যবহারে আগে লগইন করুন।");
 
