@@ -4,6 +4,7 @@ import { extractKeywords, scoreSection, stripHtml } from "@/lib/note-context";
 import { getNote } from "@/lib/notes";
 import { noteStructure } from "@/lib/note-view";
 import { getUser } from "@/lib/auth";
+import { releaseAiSlot, reserveAiSlot } from "@/lib/ai-limit";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -53,6 +54,9 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   if (!key) throw new ApiError(503, "AI সহায়তা এখনো চালু নেই — GEMINI_API_KEY যুক্ত করা হয়নি।");
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
+  // প্রতি-ইউজার দৈনিক সীমা — অ্যাডমিন অব্যতিক্রম
+  await reserveAiSlot(req, user);
+
   const passages = pickPassages(note.content, question);
   const lines: string[] = [
     "তুমি একজন অভিজ্ঞ বাংলা মাধ্যম শিক্ষক। নিচের অধ্যায়-নোটটি পড়ে শিক্ষার্থীর প্রশ্নের স্পষ্ট ও সহজ উত্তর দেবে।",
@@ -81,6 +85,7 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
 
   const { answer, lastStatus } = await askGemini(model, key, lines.join("\n"));
   if (!answer) {
+    await releaseAiSlot(req, user); // ব্যর্থ-চেষ্টা কোটা না খায়
     throw new ApiError(
       lastStatus === 429 ? 429 : 502,
       lastStatus === 429

@@ -22,6 +22,43 @@ async function callGemini(model: string, key: string, prompt: string, withSearch
   });
 }
 
+type GroqData = { choices?: { message?: { content?: string } }[] } | null;
+
+/**
+ * ফলব্যাক: Gemini সব-চেষ্টায় ব্যর্থ হলে Groq-এর ফ্রি-টায়ার (OpenAI-সামঞ্জস্য) চেষ্টা করা।
+ * GROQ_API_KEY সেট করা থাকলেই সক্রিয়; না থাকলে আচরণ আগের মতোই।
+ */
+async function askGroq(prompt: string): Promise<string | null> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return null;
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.6,
+        max_completion_tokens: 4096,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!response.ok) {
+      const body = (await response.text().catch(() => "")).slice(0, 300);
+      console.error(`groq fallback failed: status=${response.status} ${body}`);
+      return null;
+    }
+    const data = (await response.json().catch(() => null)) as GroqData;
+    const answer = data?.choices?.[0]?.message?.content?.trim() ?? null;
+    if (!answer) console.error("groq fallback: empty choices");
+    return answer;
+  } catch (error) {
+    console.error(`groq fallback threw: ${String(error).slice(0, 300)}`);
+    return null;
+  }
+}
+
 export type GeminiResult = { answer: string | null; lastStatus: number };
 
 /**
@@ -63,5 +100,7 @@ export async function askGemini(model: string, key: string, prompt: string): Pro
     );
   }
   console.error(`gemini all attempts failed: last status=${lastStatus} ${lastBody}`);
+  const groqAnswer = await askGroq(prompt);
+  if (groqAnswer) return { answer: groqAnswer, lastStatus: 200 };
   return { answer: null, lastStatus };
 }

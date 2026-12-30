@@ -3,6 +3,8 @@ import { DIFFICULTY_LABEL, LETTERS } from "@/lib/format";
 import { askGemini } from "@/lib/gemini";
 import { extractKeywords, findNotePassages } from "@/lib/note-context";
 import { getQuestion } from "@/lib/questions";
+import { getUser } from "@/lib/auth";
+import { releaseAiSlot, reserveAiSlot } from "@/lib/ai-limit";
 
 type Ctx = { params: Promise<{ id: string }> };
 type Question = NonNullable<Awaited<ReturnType<typeof getQuestion>>>;
@@ -56,6 +58,7 @@ function buildPrompt(q: Question, passages: { label: string; text: string }[], a
 
 /** সবার জন্য উন্মুক্ত: প্রশ্নটির জন্য AI-র নিরপেক্ষ মতামত; চাইলে নিজের প্রশ্নও করা যায় */
 export const POST = handle(async (req: Request, ctx: Ctx) => {
+  const user = await getUser();
   const question = await getQuestion(parseId((await ctx.params).id));
   if (!question) throw new ApiError(404, "প্রশ্নটি খুঁজে পাওয়া যায়নি।");
 
@@ -69,6 +72,9 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   // হালকা ও দ্রুত মডেল — সংক্ষিপ্ত বাংলা ব্যাখ্যার জন্য যথেষ্ট; বড় মডেলগুলো প্রায়ই ব্যস্ত থাকে
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
+  // প্রতি-ইউজার (লগইন না থাকলে IP) দৈনিক সীমা — অ্যাডমিন অব্যতিক্রম
+  await reserveAiSlot(req, user);
+
   // প্রশ্ন + বিকল্প + শিক্ষার্থীর প্রশ্ন থেকে নোট-সার্চের কীওয়ার্ড
   const keywords = extractKeywords([
     question.text,
@@ -80,6 +86,7 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
 
   const { answer, lastStatus } = await askGemini(model, key, prompt);
   if (!answer) {
+    await releaseAiSlot(req, user); // ব্যর্থ-চেষ্টা কোটা না খায়
     throw new ApiError(
       lastStatus === 429 ? 429 : 502,
       lastStatus === 429
