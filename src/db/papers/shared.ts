@@ -21,7 +21,7 @@ type Key = keyof typeof SUBJECT;
 export type Mcq = [
   text: string,
   options: [string, string, string, string],
-  answer: "a" | "b" | "c" | "d",
+  answer: "a" | "b" | "c" | "d" | null, // null = বাতিল-প্রশ্ন (উত্তর অপশনে নেই)
   subject: Key,
   topic: string,
   subTopic: string,
@@ -44,7 +44,7 @@ export const mcq = ([text, options, answer, subject, topic, subTopic, explanatio
   type: "mcq" as const,
   text,
   options: options as string[],
-  correctIndex: "abcd".indexOf(answer) as number | null,
+  correctIndex: answer === null ? null : ("abcd".indexOf(answer) as number | null),
   answer: "",
   explanation,
   marks: 1,
