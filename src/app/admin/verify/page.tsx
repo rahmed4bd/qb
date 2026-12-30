@@ -166,7 +166,7 @@ export default async function VerifyPage() {
                     · {formatDate(m.createdAt)}
                   </span>
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <GoogleSearchButton text={m.text} options={m.options ?? []} source={m.source} />
                   {!m.resolved && <SetExplanationButton checkId={m.id} />}
                   {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
@@ -239,7 +239,7 @@ export default async function VerifyPage() {
                     {m.resolved && " · দেখা হয়েছে"} · {formatDate(m.createdAt)}
                   </span>
                 </p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <GoogleSearchButton text={m.text} options={m.options ?? []} source={m.source} />
                   {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
                   {!m.resolved && <VerifyResolveButton checkId={m.id} />}
