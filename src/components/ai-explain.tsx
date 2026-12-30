@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, LoaderCircle, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
+import { InfinityLoader } from "@/components/logo";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorText } from "@/lib/client";
@@ -62,7 +63,7 @@ export function AiExplain({ question }: { question: QuestionView }) {
       )}
       {phase === "busy" && (
         <p className="flex items-center gap-2 text-sm text-muted">
-          <LoaderCircle className="size-4 animate-spin" aria-hidden />
+          <InfinityLoader className="size-5" />
           AI ব্যাখ্যা লিখছে… প্রায় ১০–২০ সেকেন্ড লাগতে পারে।
         </p>
       )}

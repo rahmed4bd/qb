@@ -1,6 +1,7 @@
 "use client";
 
-import { BookOpen, ChevronDown, ChevronUp, Loader2, Save, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Save, X } from "lucide-react";
+import { InfinityLoader } from "@/components/logo";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { api, errorText } from "@/lib/client";
@@ -150,7 +151,7 @@ export function SetBuilder({ subjects }: { subjects: Subject[] }) {
 
         {/* প্রশ্ন-তালিকা */}
         <div className="mt-4 border-t border-omr-line pt-3">
-          {loading && <p className="flex items-center gap-2 text-slate-500"><Loader2 className="size-4 animate-spin" aria-hidden /> আনা হচ্ছে…</p>}
+          {loading && <p className="flex items-center gap-2 text-slate-500"><InfinityLoader className="size-5" /> আনা হচ্ছে…</p>}
           {error && <p role="alert" className="font-medium text-wrong">{error}</p>}
           {data && !loading && (
             <>

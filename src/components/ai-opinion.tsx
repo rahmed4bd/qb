@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle, RotateCcw, Send, Sparkles } from "lucide-react";
+import { RotateCcw, Send, Sparkles } from "lucide-react";
+import { InfinityLoader } from "@/components/logo";
 import { useState } from "react";
 import { api, errorText } from "@/lib/client";
 
@@ -93,7 +94,7 @@ export function AiOpinion({ questionId, compact }: { questionId: number; compact
       <div className="ai-bar-body">
         {phase === "busy" && (
           <p className="flex items-center gap-2 text-sm text-muted">
-            <LoaderCircle className="size-4 animate-spin" aria-hidden />
+            <InfinityLoader className="size-5" />
             AI নোট ও অনলাইন সোর্স মিলিয়ে যাচাই করছে… প্রায় ১০–৩০ সেকেন্ড।
           </p>
         )}
@@ -128,7 +129,7 @@ export function AiOpinion({ questionId, compact }: { questionId: number; compact
           />
           <button type="submit" className="btn btn-sm" disabled={asking || !ask.trim()}>
             {asking ? (
-              <LoaderCircle className="size-4 animate-spin" aria-hidden />
+              <InfinityLoader className="size-5" />
             ) : (
               <Send className="size-4" aria-hidden />
             )}

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { LoaderCircle, LockKeyhole, Send, Sparkles } from "lucide-react";
+import { LockKeyhole, Send, Sparkles } from "lucide-react";
+import { InfinityLoader } from "@/components/logo";
 import { useState } from "react";
 import { api, errorText } from "@/lib/client";
 
@@ -82,7 +83,7 @@ export function AiNoteBar({
               />
               <button type="submit" className="btn btn-sm" disabled={busy || !question.trim()}>
                 {busy ? (
-                  <LoaderCircle className="size-4 animate-spin" aria-hidden />
+                  <InfinityLoader className="size-5" />
                 ) : (
                   <Send className="size-4" aria-hidden />
                 )}
