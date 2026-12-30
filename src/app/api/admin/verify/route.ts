@@ -97,9 +97,20 @@ async function applyFixes(check: CheckForFix, action: "apply_fix" | "apply_all_f
   if (JSON.stringify(options) !== JSON.stringify(question.options ?? [])) sets.options = options;
   if (explanation !== question.explanation) sets.explanation = explanation;
   await db.update(questions).set(sets).where(eq(questions.id, check.questionId));
-  // প্রয়োগ-হওয়া সমস্যাগুলো চেকের তালিকা থেকে সরিয়ে দেওয়া
-  await db.update(questionChecks).set({ issues: remaining }).where(eq(questionChecks.id, check.id));
-  return { applied, skipped: skipped.length };
+  // প্রয়োগ-হওয়া সমস্যাগুলো চেকের তালিকা থেকে সরিয়ে দেওয়া; সব-শেষ হলে চেকও সম্পন্ন
+  const completed = remaining.length === 0;
+  await db
+    .update(questionChecks)
+    .set(completed ? { issues: remaining, resolved: true } : { issues: remaining })
+    .where(eq(questionChecks.id, check.id));
+  if (completed) {
+    // সম্পূর্ণ-সংশোধিত → সংশ্লিষ্ট নোটিফিকেশনও পড়া-হিসেবে চিহ্নিত
+    await db
+      .update(adminNotifications)
+      .set({ read: true })
+      .where(eq(adminNotifications.link, `/questions/${check.questionId}`));
+  }
+  return { applied, skipped: skipped.length, completed };
 }
 
 /**

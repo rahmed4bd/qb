@@ -78,10 +78,13 @@ export function buildVerifyPrompt(q: VerifyQuestion): string {
     "   - কেবল বিশ্বাসযোগ্য সোর্সে ওই পরীক্ষার প্রশ্নপত্র/সমাধান পেয়ে প্রশ্নটির কোনো অংশই তাতে না-মিললে বা",
     "     প্রশ্নটি ভিন্ন-পরীক্ষার বলে স্পষ্ট প্রমাণ পেলে 'not_found'। অনুপস্থিতি-প্রমাণ দুর্লভ — বিরলভাবেই ব্যবহার করবে।",
     "২. বানান/স্পেস/যতি (issues): প্রশ্ন-লেখা, প্রতিটি বিকল্প ও ব্যাখ্যায় ভুল বানান, বাদ-পড়া/অতিরিক্ত স্পেস, ডুপ্লিকেট শব্দ",
-    "   এবং যতি চিহ্নের ভুল (দাঁড়ি ।, প্রশ্নবোধক ?, কমা, সেমিকোলন, উদ্ধৃতি-চিহ্ন, বন্ধনী, হাইফেন-ড্যাশ ও যতির আশপাশের স্পেস)",
-    "   খোঁজো (বিশেষত বাংলা যুক্তবর্ণ ও মাত্রা)। শুধু নিশ্চিত ভুল জানাও; শৈলীগত পার্থক্য নয়। পরিষ্কার হলে []।",
+    "   এবং যতি চিহ্নের প্রকৃত ভুল (বাদ-পড়া দাঁড়ি । বা প্রশ্নবোধক ?, ভুল-স্থানে কমা/সেমিকোলন, যতির আশপাশের ভুল স্পেস)",
+    "   খোঁজো (বিশেষত বাংলা যুক্তবর্ণ ও মাত্রা)। শুধু নিশ্চিত ভুল জানাও — শৈলীগত পছন্দ নয়:",
+    "   এক-উদ্ধৃতি বনাম দুই-উদ্ধৃতি-চিহ্ন (‘…’ বনাম \"…\") বা হাইফেন বনাম ড্যাশ একা ভুল নয়; একই প্রশ্নের ভেতরে অসামঞ্জস্য হলে তবেই জানাও।",
+    "   একই ভুল একবারই জানাও — প্রশ্ন ও ব্যাখ্যা দু-জায়গায় থাকলে এক-তালিকায়। পরিষ্কার হলে []।",
     "   প্রতিটি সংশোধনযোগ্য ভুলে 'where' দেবে 'প্রশ্ন' বা 'বিকল্প (ক)'…'বিকল্প (ঘ)' বা 'ব্যাখ্যা'; সাথে 'original' (ভুল-অংশের হুবহু লেখা —",
-    "   ওই অংশে যেমন-আছে তেমন-ই, যাতে খুঁজে বদলানো যায়) ও 'corrected' (সঠিক লেখা)। সংশোধন-প্রস্তাব দেওয়া না-গেলে এ-দুটো খালি রাখবে।",
+    "   যতটা সম্ভব ছোট, শুধু ভুল-শব্দ/যতি; তবে তথ্য-ভুল সংশোধনে পুরো-বাক্য লাগতে পারে) ও 'corrected' (সঠিক লেখা)।",
+    "   সংশোধন-প্রস্তাব দেওয়া না-গেলে এ-দুটো খালি রাখবে।",
     "৩. উত্তর (verdict): MCQ হলে সোর্স-ভিত্তিতে নিজের সঠিক উত্তরের অক্ষর বের করো। চিহ্নিত উত্তরের সাথে মিললে match,",
     "   না-মিললে disagree; সিদ্ধান্ত অস্পষ্ট/দ্ব্যর্থক প্রশ্ন হলে uncertain।",
     "   বাতিল-চিহ্নিত প্রশ্নে কোনো বিকল্প সত্যিই সঠিক প্রমাণিত হলে disagree, নইলে match।",
@@ -132,7 +135,8 @@ function normalizeLetter(raw: string): string {
 function normalizeIssues(raw: unknown): VerifyIssue[] {
   if (!Array.isArray(raw)) return [];
   const out: VerifyIssue[] = [];
-  for (const item of raw.slice(0, 10)) {
+  const seen = new Set<string>();
+  for (const item of raw.slice(0, 12)) {
     if (item && typeof item === "object") {
       const rec = item as Record<string, unknown>;
       const where = String(rec.where ?? "").slice(0, 60);
@@ -140,9 +144,17 @@ function normalizeIssues(raw: unknown): VerifyIssue[] {
       const original = String(rec.original ?? "").trim().slice(0, 300);
       const corrected = String(rec.corrected ?? "").trim().slice(0, 300);
       if (!where || !issue) continue;
+      // একই সমস্যার ডুপ্লিকেট বাদ (মডেল মাঝেমধ্যে একই ভুল দু-বার জানায়)
+      const key = `${where}|${issue}|${original}|${corrected}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       out.push(original && corrected ? { where, issue, original, corrected } : { where, issue });
     } else if (typeof item === "string" && item.trim()) {
-      out.push({ where: "—", issue: item.slice(0, 300) });
+      const text = item.slice(0, 300);
+      const key = `—|${text}|`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ where: "—", issue: text });
     }
   }
   return out;

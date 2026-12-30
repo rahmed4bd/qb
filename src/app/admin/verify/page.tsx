@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, count, desc, eq, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, ne, or, sql } from "drizzle-orm";
 import { AlertTriangle, CircleCheck, CircleQuestionMark, Clock3 } from "lucide-react";
 import { db } from "@/db";
 import { questions, questionChecks } from "@/db/schema";
@@ -40,6 +40,7 @@ export default async function VerifyPage() {
     .select({
       id: questionChecks.id,
       questionId: questionChecks.questionId,
+      verdict: questionChecks.verdict,
       aiAnswer: questionChecks.aiAnswer,
       reason: questionChecks.reason,
       sources: questionChecks.sources,
@@ -57,7 +58,16 @@ export default async function VerifyPage() {
     })
     .from(questionChecks)
     .innerJoin(questions, eq(questions.id, questionChecks.questionId))
-    .where(eq(questionChecks.verdict, "disagree"))
+    .where(
+      and(
+        or(
+          eq(questionChecks.verdict, "disagree"),
+          eq(questionChecks.explanationOk, false),
+          eq(questionChecks.authenticity, "not_found"),
+        ),
+        eq(questionChecks.resolved, false),
+      ),
+    )
     .orderBy(desc(questionChecks.createdAt))
     .limit(40);
 
@@ -81,7 +91,13 @@ export default async function VerifyPage() {
     })
     .from(questionChecks)
     .innerJoin(questions, eq(questions.id, questionChecks.questionId))
-    .where(and(ne(questionChecks.verdict, "disagree"), sql`jsonb_array_length(${questionChecks.issues}) > 0`))
+    .where(
+      and(
+        ne(questionChecks.verdict, "disagree"),
+        eq(questionChecks.resolved, false),
+        sql`jsonb_array_length(${questionChecks.issues}) > 0`,
+      ),
+    )
     .orderBy(desc(questionChecks.createdAt))
     .limit(40);
 
@@ -96,7 +112,8 @@ export default async function VerifyPage() {
           প্রতিটি কার্ডে যাচাইকারী মডেল ও তারিখ লেখা থাকে। যাচাইয়ে বানান, স্পেস ও যতি চিহ্নের ভুলও ধরা হয় —
           প্রতিটি ভুলের পাশে "সংশোধন গ্রহণ করুন" বাটন; ক্লিক করলেই প্রশ্নে সংশোধন প্রয়োগ হয়। অমিল পেলে
           এখানে নোটিফিকেশন আসে। দৈনিক ক্রন স্বয়ংক্রিয়ভাবে ব্যাচ-ব্যাচ করে চালায়; চাইলে নিচের বাটনে হাতেও
-          চালানো যায়। AI কোনো নোট পড়ে না — কেবল প্রশ্ন, অপশন, উত্তর ও ব্যাখ্যা।
+          চালানো যায়। "দেখা হয়েছে" চিহ্নিত বা সংশোধন-গ্রহণ-সম্পন্ন আইটেম তালিকা থেকে সরে যায়।
+          AI কোনো নোট পড়ে না — কেবল প্রশ্ন, অপশন, উত্তর ও ব্যাখ্যা।
         </p>
         <div className="grid gap-3 sm:grid-cols-4">
           <Stat icon={<CircleCheck className="size-5" aria-hidden />} label="মিলেছে" value={bn(totals.match)} tone="ok" />
@@ -120,12 +137,12 @@ export default async function VerifyPage() {
 
       <section>
         <h3 className="mb-3 text-lg font-semibold">
-          অমিল-তালিকা{" "}
-          <span className="text-sm font-normal text-muted">(AI-র দেখা উত্তর বনাম চিহ্নিত উত্তর)</span>
+          অমিল ও সমস্যা-তালিকা{" "}
+          <span className="text-sm font-normal text-muted">(উত্তর-অমিল · ব্যাখ্যা-ত্রুটি · সত্যতা-সন্দেহ — দেখা-হয়েছে-চিহ্নিত এখানে আসে না)</span>
         </h3>
         {!mismatches.length && (
           <p className="rounded-md border border-omr-line bg-omr-tint px-4 py-6 text-center text-sm">
-            এখনো কোনো অমিল ধরা পড়েনি।
+            এখনো কোনো অমিল বা সমস্যা ধরা পড়েনি।
           </p>
         )}
         <ul className="flex flex-col gap-3">
@@ -137,10 +154,10 @@ export default async function VerifyPage() {
                     প্রশ্ন #{bn(m.questionId)}
                   </Link>{" "}
                   <span className="text-muted">
-                    · {VERDICT_LABEL.disagree} · {m.provider}
+                    · {VERDICT_LABEL[m.verdict as keyof typeof VERDICT_LABEL] ?? m.verdict} · {m.provider}
                     {m.model && ` · ${m.model}`}
                     {m.searched ? " · সার্চ-গ্রাউন্ডেড" : " · সার্চ-ছাড়া"}
-                    {m.resolved && " · দেখা হয়েছে"} · {formatDate(m.createdAt)}
+                    · {formatDate(m.createdAt)}
                   </span>
                 </p>
                 <div className="flex gap-2">
