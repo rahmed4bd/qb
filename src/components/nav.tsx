@@ -1,10 +1,11 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { Bookmark, BookOpen, House, LibraryBig, ListFilter, SquarePen, Timer, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ITEMS = [
+const ITEMS: { href: string; label: string; short?: string; icon: LucideIcon }[] = [
   { href: "/", label: "হোম", icon: House },
   { href: "/banks", label: "প্রশ্নব্যাংক", icon: LibraryBig },
   { href: "/exams", label: "পরীক্ষা", icon: Timer },
@@ -14,7 +15,7 @@ const ITEMS = [
   { href: "/my", label: "আমার", icon: UserRound },
 ];
 
-const ADMIN = { href: "/admin", label: "অ্যাডমিন", icon: SquarePen };
+const ADMIN: (typeof ITEMS)[number] = { href: "/admin", label: "অ্যাডমিন", icon: SquarePen };
 
 const under = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 
@@ -61,7 +62,7 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
           className="flex h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-omr"
         >
           <item.icon className="size-[1.375rem]" aria-hidden />
-          {"short" in item && item.short ? item.short : item.label}
+          {item.short ?? item.label}
         </Link>
       ))}
     </nav>
