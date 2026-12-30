@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookOpen, House, LibraryBig, SquarePen, Timer, UserRound } from "lucide-react";
+import { Bookmark, BookOpen, House, LibraryBig, ListFilter, SquarePen, Timer, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/banks", label: "প্রশ্নব্যাংক", icon: LibraryBig },
   { href: "/exams", label: "পরীক্ষা", icon: Timer },
   { href: "/notes", label: "পড়ুন", icon: BookOpen },
+  { href: "/questions", label: "কোশ্চেন বিল্ডার", short: "বিল্ডার", icon: ListFilter },
   { href: "/saved", label: "সংরক্ষিত", icon: Bookmark },
   { href: "/my", label: "আমার", icon: UserRound },
 ];
@@ -19,8 +20,8 @@ const under = (path: string, href: string) => path === href || path.startsWith(`
 
 const isActive = (path: string, href: string) => {
   if (href === "/") return path === "/";
-  // ‘প্রশ্নব্যাংক’-এর দুটি ট্যাব: প্রশ্নপত্র ও সব প্রশ্ন
-  return under(path, href) || (href === "/banks" && under(path, "/questions"));
+  // ‘প্রশ্নব্যাংক’ = শুধু প্রশ্নপত্র; ‘কোশ্চেন বিল্ডার’ = সব প্রশ্ন (/questions…)
+  return under(path, href);
 };
 
 export function TopNav({ isAdmin }: { isAdmin: boolean }) {
@@ -42,7 +43,7 @@ export function TopNav({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
-/** ছোট পর্দায় ছয়টি আইটেম; অ্যাডমিনের ‘সংরক্ষিত’ থাকে ‘আমার’ পাতায় */
+/** ছোট পর্দায় সাতটি আইটেম; অ্যাডমিনের ‘সংরক্ষিত’ থাকে ‘আমার’ পাতায় */
 export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   const path = usePathname();
   const items = ITEMS.map((item) => (isAdmin && item.href === "/saved" ? ADMIN : item));
@@ -50,17 +51,17 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <nav
       aria-label="নিচের মেনু"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-omr-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-omr-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {items.map(({ href, label, icon: Icon }) => (
+      {items.map((item) => (
         <Link
-          key={href}
-          href={href}
-          aria-current={isActive(path, href) ? "page" : undefined}
+          key={item.href}
+          href={item.href}
+          aria-current={isActive(path, item.href) ? "page" : undefined}
           className="flex h-16 flex-col items-center justify-center gap-0.5 text-xs text-muted aria-[current=page]:font-semibold aria-[current=page]:text-omr"
         >
-          <Icon className="size-[1.375rem]" aria-hidden />
-          {label}
+          <item.icon className="size-[1.375rem]" aria-hidden />
+          {"short" in item && item.short ? item.short : item.label}
         </Link>
       ))}
     </nav>
