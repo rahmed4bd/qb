@@ -52,6 +52,7 @@ export async function runVerifyBatch(limit: number, deadlineMs = 240_000): Promi
       answer: questions.answer,
       explanation: questions.explanation,
       subject: subjects.name,
+      source: questions.source,
     })
     .from(questions)
     .innerJoin(subjects, eq(subjects.id, questions.subjectId))
@@ -83,6 +84,7 @@ export async function runVerifyBatch(limit: number, deadlineMs = 240_000): Promi
       answer: row.answer,
       explanation: row.explanation,
       subject: row.subject,
+      source: row.source,
     });
     if (!outcome) {
       summary.failed += 1;
@@ -91,6 +93,10 @@ export async function runVerifyBatch(limit: number, deadlineMs = 240_000): Promi
     await db.insert(questionChecks).values({
       questionId: row.id,
       verdict: outcome.verdict,
+      authenticity: outcome.authenticity,
+      authenticityNote: outcome.authenticityNote,
+      issues: outcome.issues,
+      aiExplanation: outcome.aiExplanation,
       aiAnswer: outcome.aiAnswer,
       reason: outcome.reason,
       sources: outcome.sources,
@@ -102,12 +108,25 @@ export async function runVerifyBatch(limit: number, deadlineMs = 240_000): Promi
     summary.processed += 1;
     summary[outcome.verdict] += 1;
 
-    // অমিল → অ্যাডমিন-নোটিফিকেশন (সার্চ-গ্রাউন্ডেড ফলকে অগ্রাধিকার)
-    if (outcome.verdict === "disagree") {
+    // সমস্যা-তিনটির যে-কোনো একটি → তৎক্ষণাত অ্যাডমিন-নোটিফিকেশন
+    const flags: string[] = [];
+    if (outcome.verdict === "disagree") flags.push(`উত্তর-অমিল (AI: ${outcome.aiAnswer.slice(0, 40)})`);
+    if (!outcome.explanationOk) flags.push("ব্যাখ্যায় ত্রুটি");
+    if (outcome.authenticity === "not_found") flags.push("প্রশ্ন-সত্যতা: পরীক্ষায় এসেছিল বলে প্রমাণ নেই");
+    if (flags.length) {
       await db.insert(adminNotifications).values({
         kind: "verify_mismatch",
-        title: `অমিল: প্রশ্ন #${row.id} — AI: ${outcome.aiAnswer.slice(0, 60)}`,
-        body: `${outcome.reason.slice(0, 400)}${outcome.searched ? "" : " (সতর্কতা: সার্চ-সোর্স ছাড়া যাচাই)"}`,
+        title: `প্রশ্ন #${row.id}: ${flags[0]}${flags.length > 1 ? ` +${flags.length - 1}` : ""}`,
+        body: [
+          ...flags.slice(1),
+          outcome.reason.slice(0, 350),
+          outcome.authenticityNote ? `সত্যতা-নোট: ${outcome.authenticityNote.slice(0, 150)}` : "",
+          outcome.issues.length ? `বানান/স্পেস-সমস্যা ${outcome.issues.length}ট` : "",
+          outcome.aiExplanation ? "AI-র প্রস্তাবিত ব্যাখ্যা প্রস্তুত — /admin/verify থেকে অ্যাড করা যাবে।" : "",
+          outcome.searched ? "" : "(সতর্কতা: সার্চ-সোর্স ছাড়া যাচাই)",
+        ]
+          .filter(Boolean)
+          .join(" · "),
         link: `/questions/${row.id}`,
       });
     }

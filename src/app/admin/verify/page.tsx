@@ -6,7 +6,7 @@ import { questions, questionChecks } from "@/db/schema";
 import { pageAdmin } from "@/lib/auth";
 import { bn, formatDate } from "@/lib/format";
 import { countUnverified, countUnreadMismatch } from "@/lib/verify-runner";
-import { VerifyResolveButton, VerifyRunButton } from "@/components/verify-controls";
+import { VerifyAcceptButton, VerifyResolveButton, VerifyRunButton } from "@/components/verify-controls";
 
 export const metadata = { title: "AI সত্যায়ন — অ্যাডমিন" };
 
@@ -40,6 +40,11 @@ export default async function VerifyPage() {
       searched: questionChecks.searched,
       resolved: questionChecks.resolved,
       createdAt: questionChecks.createdAt,
+      authenticity: questionChecks.authenticity,
+      authenticityNote: questionChecks.authenticityNote,
+      issues: questionChecks.issues,
+      aiExplanation: questionChecks.aiExplanation,
+      explanationOk: questionChecks.explanationOk,
       text: questions.text,
     })
     .from(questionChecks)
@@ -103,11 +108,39 @@ export default async function VerifyPage() {
                     {m.resolved && " · দেখা হয়েছে"} · {formatDate(m.createdAt)}
                   </span>
                 </p>
-                {!m.resolved && <VerifyResolveButton checkId={m.id} />}
+                <div className="flex gap-2">
+                  {m.aiExplanation && !m.resolved && <VerifyAcceptButton checkId={m.id} />}
+                  {!m.resolved && <VerifyResolveButton checkId={m.id} />}
+                </div>
               </div>
               <p className="mt-1.5 line-clamp-2 text-sm">{m.text}</p>
               <p className="mt-1 text-sm font-medium text-red-700">AI-র উত্তর: {m.aiAnswer || "—"}</p>
+              {!m.explanationOk && <p className="mt-1 text-sm text-red-700">⚠ ব্যাখ্যায় ত্রুটি ধরা পড়েছে।</p>}
+              {m.authenticity === "not_found" && (
+                <p className="mt-1 text-sm text-red-700">
+                  ⚠ প্রশ্ন-সত্যতা: পরীক্ষায় এসেছিল বলে প্রমাণ পাওয়া যায়নি।
+                  {m.authenticityNote && ` ${m.authenticityNote}`}
+                </p>
+              )}
+              {m.authenticity === "appeared" && m.authenticityNote && (
+                <p className="mt-1 text-sm text-green-700">✓ সত্যতা-প্রমাণিত: {m.authenticityNote}</p>
+              )}
+              {Array.isArray(m.issues) && (m.issues as { where: string; issue: string }[]).length > 0 && (
+                <ul className="mt-1 list-inside list-disc text-sm text-amber-700">
+                  {(m.issues as { where: string; issue: string }[]).map((issue, i) => (
+                    <li key={i}>
+                      <strong>{issue.where}:</strong> {issue.issue}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {m.reason && <p className="mt-1 text-sm text-muted">{m.reason}</p>}
+              {m.aiExplanation && !m.resolved && (
+                <div className="mt-2 rounded-md border border-omr-line bg-white px-3 py-2">
+                  <p className="text-xs font-semibold text-muted">AI-র প্রস্তাবিত ব্যাখ্যা (সোর্স-সহ):</p>
+                  <p className="mt-1 whitespace-pre-line text-sm">{m.aiExplanation}</p>
+                </div>
+              )}
               {Array.isArray(m.sources) && m.sources.length > 0 && (
                 <p className="mt-1 text-xs text-muted">
                   সোর্স:{" "}

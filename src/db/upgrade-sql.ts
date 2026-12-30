@@ -170,6 +170,12 @@ begin
     create index "question_checks_created_idx" on "question_checks" using btree ("created_at");
   end if;
 
+  -- পূর্ণ-অডিট-কলাম (পুরোনো question_checks টেবিলেও)
+  alter table "question_checks" add column if not exists "authenticity" text default 'uncertain' not null;
+  alter table "question_checks" add column if not exists "authenticity_note" text default '' not null;
+  alter table "question_checks" add column if not exists "issues" jsonb default '[]'::jsonb not null;
+  alter table "question_checks" add column if not exists "ai_explanation" text default '' not null;
+
   if to_regclass('public.admin_notifications') is null then
     create table "admin_notifications" (
       "id" serial primary key not null,

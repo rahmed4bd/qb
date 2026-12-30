@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Play } from "lucide-react";
+import { Check, Play, Sparkles } from "lucide-react";
 import { bn } from "@/lib/format";
 
 type Summary = {
@@ -84,6 +84,35 @@ export function VerifyResolveButton({ checkId }: { checkId: number }) {
     <button type="button" onClick={resolve} disabled={busy} className="btn btn-line btn-sm px-2 text-xs">
       <Check className="size-3.5" aria-hidden />
       দেখা হয়েছে
+    </button>
+  );
+}
+
+/** AI-র সোর্স-সহ ব্যাখ্যা পছন্দ হলে প্রশ্নে অ্যাড করা */
+export function VerifyAcceptButton({ checkId }: { checkId: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const accept = async () => {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/verify", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ checkId, action: "accept" }),
+      });
+      if (response.ok) setDone(true);
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button type="button" onClick={accept} disabled={busy || done} className="btn btn-sm px-2 text-xs">
+      <Sparkles className="size-3.5" aria-hidden />
+      {done ? "ব্যাখ্যা অ্যাড হয়েছে" : busy ? "অ্যাড হচ্ছে…" : "এই ব্যাখ্যা প্রশ্নে অ্যাড করুন"}
     </button>
   );
 }

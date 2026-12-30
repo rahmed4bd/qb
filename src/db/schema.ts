@@ -315,6 +315,13 @@ export const questionChecks = pgTable(
       .references(() => questions.id, { onDelete: "cascade" }),
     /** match | disagree | uncertain */
     verdict: text("verdict").notNull(),
+    /** appeared | not_found | uncertain — প্রশ্নটি নামকৃত পরীক্ষায় আসলেই এসেছিল কিনা */
+    authenticity: text("authenticity").notNull().default("uncertain"),
+    authenticityNote: text("authenticity_note").notNull().default(""),
+    /** বানান/স্পেস-সমস্যার তালিকা: { where, issue } */
+    issues: jsonb("issues").notNull().default([]),
+    /** AI-র নিজস্ব সোর্স-সহ ব্যাখ্যা (অ্যাডমিন পছন্দ করলে প্রশ্নে অ্যাড হয়) */
+    aiExplanation: text("ai_explanation").notNull().default(""),
     aiAnswer: text("ai_answer").notNull().default(""),
     reason: text("reason").notNull().default(""),
     sources: jsonb("sources").notNull().default([]),
