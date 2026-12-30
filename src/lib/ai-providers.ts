@@ -2,6 +2,7 @@
  * বহু-প্রোভাইডার AI-চেইন (সার্চ-গ্রাউন্ডেড যাচাইয়ের জন্য)।
  * ক্রম: Gemini (Google Search গ্রাউন্ডিং) → OpenRouter (:online) → Wireseal → Groq।
  * প্রতিটি প্রোভাইডার env-কি সেট না থাকলে নীরবে স্কিপ হয়; সব-ব্যর্থ হলে null।
+ * Wireseal = BYOK-গেটওয়ে (api.wireseal.dev/v1); কি = wsl_live_…; wireseal/never-stop মডেল-অ্যালিয়াস।
  * নোট-প্রসঙ্গ এখানে কখনো যোগ হয় না — কলার যা পাঠায় তাই-ই শুধু যায়।
  */
 
@@ -123,7 +124,8 @@ async function askOpenRouter(prompt: string): Promise<ProviderResult | null> {
 async function askWireseal(prompt: string): Promise<ProviderResult | null> {
   const key = process.env.WIRESEAL_API_KEY;
   if (!key) return null;
-  const model = process.env.WIRESEAL_MODEL || "gemini-2.5-flash:never-stop";
+  // wireseal/never-stop = 429/402-এ রুট-ফেইলওভার-পুল (নিচের আসল-মডেল উত্তরের model-ফিল্ডে আসে)
+  const model = process.env.WIRESEAL_MODEL || "wireseal/never-stop";
   return askOpenAiCompatible("wireseal", "https://api.wireseal.dev/v1/chat/completions", key, model, prompt);
 }
 
