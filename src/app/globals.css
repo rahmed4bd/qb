@@ -524,3 +524,27 @@
   .builder-bar-space { display: none; }
   .print-sheet { border: none; box-shadow: none; padding: 0; }
 }
+
+/* ── কর্মক্ষমতা/টাচ: মোবাইলে দ্রুত-ট্যাপ (double-tap-zoom বিলম্ব বন্ধ) ── */
+a, button, input, select, textarea, label, summary {
+  touch-action: manipulation;
+}
+
+/* ── নেভিগেশন-প্রগতি-বার: ক্লিকেই সঙ্গে-সঙ্গে প্রতিক্রিয়া ── */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--color-omr);
+  opacity: 0;
+  z-index: 60;
+  pointer-events: none;
+  transition: width 0.35s ease-out, opacity 0.3s;
+}
+.route-progress.on {
+  width: 80%;
+  opacity: 1;
+  transition: width 4s ease-out, opacity 0.1s;
+}

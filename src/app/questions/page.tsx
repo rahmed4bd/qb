@@ -39,16 +39,17 @@ export default async function QuestionsPage({ searchParams }: Props) {
   const { subject, topic, subTopic } = place;
   const deepest = subTopic ?? topic;
 
-  const result = await listQuestions({
-    ...filter,
-    order: filter.order ?? "book",
-    status: "published",
-    subjectId: subject?.id,
-    topicId: deepest?.id,
-    per: PER_PAGE_BROWSE,
-  });
-
-  const note = await getNoteFor(subject?.id, deepest?.id);
+  const [result, note] = await Promise.all([
+    listQuestions({
+      ...filter,
+      order: filter.order ?? "book",
+      status: "published",
+      subjectId: subject?.id,
+      topicId: deepest?.id,
+      per: PER_PAGE_BROWSE,
+    }),
+    getNoteFor(subject?.id, deepest?.id),
+  ]);
 
   const current: FilterValues = {
     ...values,

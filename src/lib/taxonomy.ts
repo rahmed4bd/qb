@@ -1,5 +1,6 @@
 import { and, asc, count, eq, inArray, isNull, max, ne, sql } from "drizzle-orm";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { db } from "@/db";
 import { categories, questions, subjects, topics } from "@/db/schema";
 import { bn, cleanText } from "@/lib/format";
@@ -28,7 +29,7 @@ export type FormTaxonomy = {
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export const getTaxonomy = cache(async (): Promise<Taxonomy> => {
+const getTaxonomyUncached = async (): Promise<Taxonomy> => {
   const [subjectRows, topicRows, categoryRows, counts] = await Promise.all([
     db.select().from(subjects).orderBy(asc(subjects.sortOrder), asc(subjects.id)),
     db.select().from(topics).orderBy(asc(topics.sortOrder), asc(topics.id)),
@@ -80,7 +81,7 @@ export const getTaxonomy = cache(async (): Promise<Taxonomy> => {
     })),
     categories: categoryRows.map((c) => leaf(c, byCategory)),
   };
-});
+};
 
 export function formTaxonomy(taxonomy: Taxonomy): FormTaxonomy {
   const plain = ({ id, name }: LeafNode) => ({ id, name });
@@ -280,3 +281,8 @@ export async function deleteTerm(kind: string, id: number): Promise<void> {
   }
   await db.delete(table).where(eq(table.id, id));
 }
+
+/** ৫ মিনিটের ভাগ-করা ক্যাশ: ট্যাক্সনমি প্রতি-অনুরোধে ডিবি-রাউন্ডট্রিপ খায় না */
+export const getTaxonomy = cache(
+  unstable_cache(getTaxonomyUncached, ["taxonomy"], { revalidate: 300, tags: ["taxonomy"] }),
+);

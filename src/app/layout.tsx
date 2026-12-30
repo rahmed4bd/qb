@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/anek-bangla/wght.css";
+import { RouteProgress } from "@/components/route-progress";
 import "@fontsource-variable/noto-serif-bengali/wght.css";
 import "./globals.css";
 import { Plus } from "lucide-react";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="bn">
       <body className="flex min-h-dvh flex-col antialiased">
+        <RouteProgress />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3"
