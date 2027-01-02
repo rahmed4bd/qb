@@ -78,7 +78,7 @@ export default async function HomePage() {
               সব প্রশ্নপত্র
             </Link>
           </div>
-          <PaperList papers={papers.slice(0, 6)} heading="h3" />
+          <PaperList papers={papers} heading="h3" />
         </section>
       )}
 

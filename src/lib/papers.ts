@@ -11,7 +11,7 @@ export type PaperSummary = typeof papers.$inferSelect & {
   written: number;
 };
 
-/** প্রশ্নব্যাংকের নাম ধরে, নতুন সাল আগে। পাঠক খালি প্রশ্নপত্র দেখেন না। */
+/** প্রশ্নব্যাংকের নাম ধরে, নতুন সাল আগে; একই সালে আগে-আমদানি-করা (উচ্চতর পরীক্ষা) আগে। পাঠক খালি প্রশ্নপত্র দেখেন না। */
 export async function listPapers(includeEmpty: boolean): Promise<PaperSummary[]> {
   const published = sql`${questions.status} = 'published'`;
   const rows = await db
@@ -24,7 +24,7 @@ export async function listPapers(includeEmpty: boolean): Promise<PaperSummary[]>
     .leftJoin(paperQuestions, eq(paperQuestions.paperId, papers.id))
     .leftJoin(questions, eq(questions.id, paperQuestions.questionId))
     .groupBy(papers.id)
-    .orderBy(asc(papers.bank), sql`${papers.year} desc nulls last`, desc(papers.id));
+    .orderBy(asc(papers.bank), sql`${papers.year} desc nulls last`, asc(papers.id));
   const list = rows.map((r) => ({ ...r.paper, mcq: r.mcq, written: r.written }));
   return includeEmpty ? list : list.filter((p) => p.mcq + p.written > 0);
 }
